@@ -20,8 +20,22 @@ export default defineConfig(({ mode }) => {
     }
   }
 
+  /* `npm run dev` serves the Vercel function at /api/github too, so the GitHub
+     section works locally. Only the GITHUB_* values reach the handler. */
+  const githubApi = {
+    name: 'dev-api-github',
+    configureServer(server) {
+      for (const k of ['GITHUB_TOKEN', 'GITHUB_USERNAME']) if (env[k]) process.env[k] = env[k]
+      server.middlewares.use('/api/github', async (req, res) => {
+        const { default: handler } = await server.ssrLoadModule('/api/github.js')
+        req.url = `/api/github${req.url}`
+        handler(req, res)
+      })
+    },
+  }
+
   return {
-    plugins: [react()],
+    plugins: [react(), githubApi],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
