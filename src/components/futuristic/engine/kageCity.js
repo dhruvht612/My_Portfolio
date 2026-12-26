@@ -66,6 +66,31 @@ function webglAvailable() {
   }
 }
 
+/* Lite mode: phones, Save-Data, low-memory devices and reduced-motion users get
+   the still city by default. Building the scene is seconds of main-thread work on
+   a mid-range phone, before anyone can read a word. The "Load the 3D city"
+   button (or ?gl=1) opts in, and the choice is remembered; ?gl=lite forces lite. */
+const CITY_3D_KEY = 'dt-city-3d'
+export function preferLite({
+  search = location.search,
+  mm = (q) => !!(window.matchMedia && window.matchMedia(q).matches),
+  nav = navigator,
+  store = window.localStorage,
+} = {}) {
+  const q = new URLSearchParams(search).get('gl')
+  if (q === '1') return false
+  if (q === 'lite') return true
+  try { if (store?.getItem(CITY_3D_KEY) === '1') return false } catch { /* storage blocked: use the defaults */ }
+  return mm('(prefers-reduced-motion: reduce)') || mm('(hover: none)') ||
+    Boolean(nav.connection?.saveData) || (nav.deviceMemory > 0 && nav.deviceMemory <= 4)
+}
+export function loadFullCity() {
+  try { localStorage.setItem(CITY_3D_KEY, '1') } catch { /* fall through to the URL flag */ }
+  const u = new URL(location.href)
+  u.searchParams.set('gl', '1')
+  location.replace(u)
+}
+
 export function mountKageCity(root) {
   /* ---------------------------------------------------------- lifecycle */
   let disposed = false
@@ -2285,6 +2310,7 @@ export function mountKageCity(root) {
       const ro = new ResizeObserver(() => { measure(); WIRE.syncNav() })
       ro.observe(root); observers.push(ro)
     }
+    if (preferLite()) { root.classList.add('city-lite'); fallback(new Error('lite mode')); return }
     if (!webglAvailable() || qs('nogl', '0') !== '0') { fallback(new Error('webgl unavailable')); return }
     makeGrain()
     document.documentElement.classList.add('dt-city-locked')

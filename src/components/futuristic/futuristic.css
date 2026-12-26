@@ -443,6 +443,12 @@ html.dt-city-page{ scroll-behavior:auto; background:#04060b; }
 .dt-city.no-webgl .gl-host{ display:none; }
 .dt-city.no-webgl .sys-fr,.dt-city.no-webgl .peek-fr{ background:linear-gradient(150deg,#0e1a2c,#060a12 62%,#170a0c); }
 .dt-city.no-webgl .sec::before{ background:none; }
+/* lite mode: the still city by choice, with a way into the real one */
+.dt-city .city-3d{ display:none; }
+.dt-city.city-lite .city-3d{ position:fixed; right:var(--pad); bottom:18px; z-index:44; display:inline-flex; align-items:center; gap:9px;
+  padding:10px 14px; border:1px solid var(--line-soft); background:rgba(4,6,11,.82); color:var(--bone);
+  font-family:var(--f-mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; cursor:pointer; }
+.dt-city.city-lite .city-3d:hover,.dt-city.city-lite .city-3d:focus-visible{ border-color:var(--bone-dim); }
 
 /* ============================================================= responsive */
 @media (max-width:1080px){

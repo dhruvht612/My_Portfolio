@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { DTMark } from './shared'
+import { loadFullCity } from './engine/kageCity'
 
 /* The fixed furniture around the scroll: the WebGL host, Kage's vignette and
    grain passes, the cursor ring, the boot screen and the scene rail. The
@@ -24,6 +25,10 @@ function FuturisticHUD() {
         </div>
       </div>
       <nav className="rail" id="rail" aria-label="Scenes" />
+      {/* shown only in lite mode (see preferLite) */}
+      <button type="button" className="city-3d" onClick={loadFullCity}>
+        <span className="dot dot--blue" aria-hidden="true" />Load the 3D city
+      </button>
     </>
   )
 }
