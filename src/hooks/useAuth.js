@@ -42,9 +42,29 @@ export function useAuth() {
     }
   }, [])
 
+  /* A session alone isn't enough: only users listed in public.admin_users count as
+     admin (see supabase/sql/p0-02-admin-rls.sql). RLS is the real gate; this check
+     only keeps non-admins out of the console. Any error counts as "not admin". */
+  const userId = session?.user?.id ?? null
+  const [adminCheck, setAdminCheck] = useState({ userId: null, isAdmin: false })
+
+  useEffect(() => {
+    if (!userId || !supabase) return undefined
+    let live = true
+    supabase.rpc('is_admin').then(({ data, error }) => {
+      if (live) setAdminCheck({ userId, isAdmin: !error && data === true })
+    })
+    return () => {
+      live = false
+    }
+  }, [userId])
+
+  const adminChecking = Boolean(userId) && adminCheck.userId !== userId
+
   return {
     session,
-    loading,
+    loading: loading || adminChecking,
+    isAdmin: Boolean(userId) && adminCheck.userId === userId && adminCheck.isAdmin,
     configured: isSupabaseConfigured,
     signOut,
   }

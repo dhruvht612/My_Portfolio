@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { PortfolioProvider } from './context/PortfolioContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -44,11 +44,21 @@ const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications')
 const AdminAccountProfile = lazy(() => import('./pages/admin/AdminAccountProfile'))
 
 function ProtectedRoute({ children }) {
-  const { session, loading, configured } = useAuth()
+  const { session, loading, configured, isAdmin, signOut } = useAuth()
   if (!configured) return <Navigate to="/admin/login" replace />
   if (loading) return <PageLoader />
   if (!session) return <Navigate to="/admin/login" replace />
+  if (!isAdmin) return <SignOutNonAdmin signOut={signOut} />
   return children
+}
+
+/** Signed in but not in admin_users: sign out first (so /admin/login can't bounce back here), then explain. */
+function SignOutNonAdmin({ signOut }) {
+  const navigate = useNavigate()
+  useEffect(() => {
+    signOut().finally(() => navigate('/admin/login?denied=1', { replace: true }))
+  }, [signOut, navigate])
+  return <PageLoader />
 }
 
 function PageLoader() {
