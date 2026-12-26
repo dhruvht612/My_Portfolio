@@ -62,9 +62,9 @@ export default defineConfig([
       'react-hooks/set-state-in-effect': 'warn',
     },
   },
-  /* Node-run files: build config, lint config, and the Supabase seed/verify scripts. */
+  /* Node-run files: build config, lint config, the Supabase seed/verify scripts, and the Vercel functions. */
   {
-    files: ['*.config.js', 'src/scripts/**/*.{js,mjs,cjs}'],
+    files: ['*.config.js', 'src/scripts/**/*.{js,mjs,cjs}', 'api/**/*.js'],
     languageOptions: { globals: globals.node },
   },
   /* Vitest supplies describe/it/expect as globals (see `test.globals` in vite.config.js). */

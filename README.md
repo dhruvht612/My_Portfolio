@@ -34,7 +34,7 @@
 - [Roadmap](#roadmap)
 - [Reusable building blocks](#reusable-building-blocks)
 - [Open-source value](#open-source-value)
-- [Contributing](#contributing)
+- [Contributing & security](#contributing)
 - [GitHub profile](#github-profile)
 - [Quick start](#quick-start)
 - [Environment variables](#environment-variables)
@@ -268,15 +268,14 @@ Planned improvements (issues and PRs welcome):
 | Status | Feature |
 | --- | --- |
 | 🔲 | **Retire the classic site code**: remove the pre-redesign pages and components still in `src/components/` |
-| 🔲 | **City feature parity**: project filters, search and detail view; skill → project links; experience impact details; résumé downloads on About |
+| 🔲 | **City feature parity**: project filters, search and detail view; skill → project links; experience impact details |
 | 🔲 | **Back/forward scroll restoration** across city pages |
-| 🔲 | **`sitemap.xml` and `robots.txt`**, plus a new `og:image` of the city |
 | 🔲 | **Public blog**: `/blog` and `/blog/:slug` on the portfolio site |
 | 🔲 | **Real-time admin**: Supabase subscriptions for live list updates |
 | 🔲 | **SEO per post**: Open Graph tags, descriptions, `og:image` from storage |
 | 🔲 | **Scheduled publishing**: future `published_at` for blog/content |
 | 🔲 | **Admin audit log**: who changed what and when |
-| 🔲 | **Role-based access**: limited admin roles for collaborators |
+| 🔲 | **Role-based access**: limited admin roles for collaborators (today: a single admin allowlist) |
 | 🔲 | **Advanced analytics**: geography, sessions, bounce rate, export CSV/PDF |
 | 🔲 | **Image transforms**: Supabase Image Transformation for uploads |
 | 🔲 | **Contact webhooks**: Edge Function sync for notifications |
@@ -345,11 +344,9 @@ Use this repo as a **starter for portfolio + CMS**, not only a résumé site.
 
 ## Contributing
 
-Suggestions, issues, and forks are welcome. If you build on top of this project, feel free to open a PR or share your version.
+Bug fixes, accessibility, performance and tooling PRs are welcome; the portfolio content itself isn't open for changes. See **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup, the checks CI runs, and conventions.
 
-1. Fork the repo and create a branch (`git checkout -b feature/your-idea`).
-2. Make your changes, then run `npm run lint:ci` and `npm run test:run`.
-3. Open a pull request with a short description of what you changed. CI runs lint, tests, the build and the bundle budget, and Lighthouse audits `/` and `/contact`.
+Found a vulnerability? Please report it privately. See **[SECURITY.md](SECURITY.md)**.
 
 ---
 
@@ -501,6 +498,9 @@ Full history: [`git log`](https://github.com/dhruvht612/My_Portfolio/commits/mai
 
 | Doc | Topic |
 | --- | --- |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup, checks, conventions for PRs |
+| [`SECURITY.md`](SECURITY.md) | Reporting vulnerabilities, security model |
+| [`AGENTS.md`](AGENTS.md) | Commands, architecture and gotchas for coding agents (`CLAUDE.md` imports it) |
 | [`docs/overview.md`](docs/overview.md) | Public sections and data flow |
 | [`docs/content-management.md`](docs/content-management.md) | CMS workflows |
 | [`docs/backend-integration-plan.md`](docs/backend-integration-plan.md) | Supabase schema and RLS |

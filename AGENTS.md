@@ -26,7 +26,7 @@ CI order: `lint:ci → test:run → build → size`. All must pass.
 ## Testing
 
 - **Vitest** + jsdom + `@testing-library/react`. Setup: `src/test/setup.js`.
-- Tests are `*.test.jsx` / `*.smoke.test.jsx` co-located with source (6 test files total).
+- Tests are `*.test.jsx` / `*.smoke.test.jsx` co-located with source (`src/**` and `api/**`).
 - Global timeout: 20s (smoke tests mount the full app shell with providers + router).
 - jsdom lacks `matchMedia`, `IntersectionObserver`, `ResizeObserver`, `requestIdleCallback` — all polyfilled in setup.
 - `window.scrollTo` is stubbed (jsdom throws "Not implemented").
@@ -41,6 +41,7 @@ src/
 ├── main.jsx              # Entry — imports styles in order: fonts → tokens → base → index.css → interactions
 ├── App.jsx               # Router, providers, lazy-loaded pages
 ├── components/           # Public components + admin primitives + ui kit
+│   └── futuristic/       # The public site: WebGL city (CityLayout, engine/kageCity.js, sections)
 ├── pages/                # Route pages (public + admin/)
 ├── hooks/                # Auth, CRUD, Supabase queries, analytics
 ├── context/              # PortfolioContext (data layer), ThemeContext
@@ -51,6 +52,11 @@ src/
 ├── constants/            # Routes, nav config, animation variants
 ├── styles/               # tokens.css, base.css, fonts.css, interactions.css
 └── test/                 # setup.js
+
+api/                      # Vercel serverless functions (Node). github.js → /api/github; logic in _lib/
+supabase/
+├── migrations/           # Schema migrations
+└── sql/                  # Reviewed SQL run by hand in the Supabase SQL editor (RLS, admin allowlist)
 ```
 
 ### Data flow
@@ -65,7 +71,8 @@ Admin pages use `useAdminCrud` hook for generic table + insert/update/delete pat
 
 ### Admin console
 
-- Admin routes (`/admin/*`) are auth-gated via `ProtectedRoute` → `useAuth()`.
+- Admin routes (`/admin/*`) are gated in `src/App.jsx` via `useAuth()`: a session is not enough, the user must also pass `is_admin()` (Supabase RPC backed by `public.admin_users`). RLS enforces the same allowlist server-side; the UI check is convenience only.
+- The admin console is not linked from the public site and `/admin` is disallowed in `robots.txt`.
 - Admin is dark-only (`.admin-scope` class forces dark palette regardless of public theme).
 - Reusable admin primitives live in `src/components/admin/`: `AdminForm`, `AdminFormWizard`, `DataTable`, `MarkdownEditor`, `ImageUploader`, `TagInput`, `ConfirmDialog`, etc.
 - Zod schemas in `src/schemas/` mirror admin forms. Update schema + form together.
@@ -82,6 +89,7 @@ Admin pages use `useAdminCrud` hook for generic table + insert/update/delete pat
 
 - Copy `.env.example` to `.env.local`. Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are needed for local dev.
 - `SUPABASE_SERVICE_ROLE_KEY` is for Node scripts only (`src/scripts/`). Never bundle it.
+- `GITHUB_TOKEN` / `GITHUB_USERNAME` are server-only (the `/api/github` function). Never prefix with `VITE_`.
 - `SUPABASE_DEV_INSECURE_TLS=1` works around antivirus HTTPS interception on Windows. Never set in CI/prod.
 - Vercel production build hard-fails if `VITE_SUPABASE_URL` or `VITE_SUPABASE_ANON_KEY` is missing.
 
