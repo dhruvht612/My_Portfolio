@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import GithubHeatmap from './GithubHeatmap'
-import { repoFor } from '../../lib/github'
+import { fetchGithub, repoFor } from '../../lib/github'
 
 /* 2026-01-04 is a Sunday, so the 10 days fill week 0 and start week 1. */
 const days = Array.from({ length: 10 }, (_, i) => ({
@@ -23,6 +23,14 @@ describe('GithubHeatmap', () => {
     render(<GithubHeatmap days={days} label="Contributions" />)
     fireEvent.keyDown(screen.getByRole('grid'), { key: 'ArrowLeft' })
     expect(document.activeElement).toHaveAccessibleName('No contributions on Tuesday, January 6, 2026')
+  })
+})
+
+describe('fetchGithub', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('rejects an HTML page served in place of the API', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('<!doctype html>', { status: 200, headers: { 'Content-Type': 'text/html' } })))
+    await expect(fetchGithub('scope=test-html')).rejects.toMatchObject({ code: 'not_json' })
   })
 })
 
