@@ -3,8 +3,8 @@ export const SITE_URL = 'https://www.thakardhruv.me'
 
 export const PUBLIC_SEO = {
   '/': {
-    title: 'Dhruv Thakar — Software Engineer / AI Builder',
-    description: 'Dhruv Thakar, a Computer Science student at Ontario Tech University specializing in Artificial Intelligence. Explore software projects, technical skills, and experience.',
+    title: 'Dhruv Thakar — Software Engineer · Incoming TD SWE Intern',
+    description: 'Computer Science student at Ontario Tech and incoming TD Software Engineer Intern (Winter 2027), building AI products, full-stack systems and developer tools.',
   },
   '/about': {
     title: 'About · Dhruv Thakar',
@@ -24,6 +24,6 @@ export const PUBLIC_SEO = {
   },
   '/contact': {
     title: 'Contact · Dhruv Thakar',
-    description: 'Contact Dhruv Thakar about software engineering opportunities and collaborations. Find professional profiles, download resumes, or send a message.',
+    description: 'Contact Dhruv Thakar about software engineering opportunities and collaborations. Find his GitHub and LinkedIn profiles or send a message.',
   },
 }
