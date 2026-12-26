@@ -118,27 +118,7 @@ export const contactCards = [
 export const altContactLinks = [
   { label: 'GitHub Profile', href: 'https://github.com/dhruvht612', icon: 'fab fa-github', hover: 'hover:bg-theme-blue hover:border-theme-blue' },
   { label: 'LinkedIn', href: 'https://linkedin.com/in/dhruv-thakar', icon: 'fab fa-linkedin', hover: 'hover:bg-[#0077b5] hover:border-[#0077b5]' },
-  {
-    label: 'Resume · Systems Analyst',
-    href: '/Dhruv_Thakar_Systems_Analyst_Resume.pdf',
-    download: 'Dhruv_Thakar_Systems_Analyst_Resume.pdf',
-    icon: 'fas fa-download',
-    hover: 'hover:bg-theme-blue hover:border-theme-blue',
-  },
-  {
-    label: 'Resume · Data Analyst',
-    href: '/Dhruv_Thakar_Data_Analyst_Resume.pdf',
-    download: 'Dhruv_Thakar_Data_Analyst_Resume.pdf',
-    icon: 'fas fa-download',
-    hover: 'hover:bg-theme-blue hover:border-theme-blue',
-  },
-  {
-    label: 'Resume · Software Developer',
-    href: '/Dhruv_Thakar_Software_Developer_Resume.pdf',
-    download: 'Dhruv_Thakar_Software_Developer_Resume.pdf',
-    icon: 'fas fa-download',
-    hover: 'hover:bg-theme-blue hover:border-theme-blue',
-  },
+  // Résumé PDFs were removed (they contained a phone number). Re-add `Resume · …` entries when phone-free PDFs land.
 ]
 
 /** Static fallback for the footer tech strip. Supabase `profile.footer_badges` wins when present. */
