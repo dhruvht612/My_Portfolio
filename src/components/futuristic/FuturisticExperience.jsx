@@ -11,6 +11,7 @@ export default function FuturisticExperience() {
   const { experienceByOrg } = usePortfolio()
   const log = useMemo(() => experienceLog(experienceByOrg), [experienceByOrg])
   const active = log.filter((e) => e.live).length
+  const incoming = log.filter((e) => e.incoming).length
   const own = useLocation().pathname === '/experience'
 
   return (
@@ -24,7 +25,9 @@ export default function FuturisticExperience() {
       <div className="log" data-rv="up">
         <div className="log-bar" aria-hidden="true">
           <span>sys.log --roles</span>
-          <span>{active} active · {log.length - active} closed</span>
+          <span>
+            {incoming ? `${incoming} incoming · ` : ''}{active} active · {log.length - active - incoming} closed
+          </span>
         </div>
         {log.map((e, i) => (
           <details key={`${e.org}-${e.title}-${i}`}>
@@ -32,9 +35,9 @@ export default function FuturisticExperience() {
               <span className="ts">{e.start ?? '----.--'} → {e.end ?? '----.--'}</span>
               <span className="role">{e.title}</span>
               <span className="org">{e.org}</span>
-              <span className={`state${e.live ? ' live' : ''}`}>
-                <span className={e.live ? 'dot dot--live' : 'dot dot--blue'} aria-hidden="true" />
-                {e.live ? 'Active' : 'Closed'}
+              <span className={`state${e.live || e.incoming ? ' live' : ''}`}>
+                <span className={e.live || e.incoming ? 'dot dot--live' : 'dot dot--blue'} aria-hidden="true" />
+                {e.incoming ? 'Incoming' : e.live ? 'Active' : 'Closed'}
               </span>
               <span className="tog" aria-hidden="true">+</span>
             </summary>
