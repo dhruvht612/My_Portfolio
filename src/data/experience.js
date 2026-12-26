@@ -4,6 +4,19 @@
  */
 export const experienceByOrg = [
   {
+    org: 'TD',
+    employmentType: 'Internship',
+    roles: [{ title: 'Software Engineer Intern', dateRange: 'Winter 2027 - Incoming' }],
+  },
+  {
+    org: 'ZenduIT',
+    employmentType: 'Internship',
+    roles: [
+      { title: 'AI Enablement Lead', dateRange: 'Sep 2026 - Oct 2026' },
+      { title: 'AI Product Developer Intern', dateRange: 'Jun 2026 - Sep 2026' },
+    ],
+  },
+  {
     org: 'Computing Councils of Canada',
     employmentType: 'Permanent Part-time · 5 mos',
     roles: [
@@ -22,7 +35,7 @@ export const experienceByOrg = [
       },
       {
         title: 'Outreach Coordinator',
-        dateRange: 'Oct 2025 - Present · 5 mos',
+        dateRange: 'Oct 2025 - Feb 2026',
         location: 'Brampton, Ontario, Canada',
         workMode: 'Remote',
         description: 'As an Outreach Coordinator at Computing Councils of Canada, I support initiatives that strengthen connections between students, academic institutions, industry professionals, and the broader Canadian computing community. I contribute to outreach strategies that promote engagement, collaboration, and awareness of national programs and opportunities within the technology and computing sector. My responsibilities include coordinating communications with partner organizations, student groups, and external stakeholders, assisting in planning and executing virtual and in-person events and workshops, and managing digital communications across platforms. I also support data collection and reporting related to outreach activities and collaborate closely with cross-functional teams to align outreach efforts with organizational goals.',
@@ -36,7 +49,7 @@ export const experienceByOrg = [
     roles: [
       {
         title: 'Upper Year Representative',
-        dateRange: 'Nov 2025 - Present · 4 mos',
+        dateRange: 'Nov 2025 - Sep 2026',
         location: 'Oshawa, Ontario, Canada',
         workMode: 'On-site',
         description: 'As an Upper Year Representative for the OTU Gujarati Student Association (GSA), I represent the interests of upper-year students while actively contributing to the planning and execution of cultural, social, and community-focused events on campus. I collaborate with executive members and fellow representatives to create engaging, inclusive experiences, help coordinate events, promote participation, and support initiatives that celebrate culture and foster inclusivity.',
@@ -49,7 +62,7 @@ export const experienceByOrg = [
     roles: [
       {
         title: 'Director of External Relations',
-        dateRange: 'Dec 2025 - Present · 3 mos',
+        dateRange: 'Dec 2025 - Apr 2026',
         location: 'Oshawa, Ontario, Canada',
         workMode: 'Hybrid',
         description: 'As Director of External Relations, I lead initiatives to build and maintain strong relationships with external partners, sponsors, industry professionals, and student organizations. I serve as the primary point of contact for external communications, develop and execute outreach strategies, coordinate sponsorship discussions and partnership proposals, and represent the organization in meetings and events. I track partnership outcomes and support long-term collaboration planning.',
@@ -62,7 +75,7 @@ export const experienceByOrg = [
     roles: [
       {
         title: 'OTSU Volunteer',
-        dateRange: 'Oct 2025 - Present · 5 mos',
+        dateRange: 'Oct 2025 - Apr 2026',
         location: 'Oshawa, Ontario, Canada',
         workMode: 'On-site',
         employmentType: 'Contract Part-time',
@@ -70,7 +83,7 @@ export const experienceByOrg = [
       },
       {
         title: 'OTSUFest Influencer',
-        dateRange: 'Aug 2025 - Present · 7 mos',
+        dateRange: 'Aug 2025 - Apr 2026',
         location: 'Canada',
         description: 'As an OTSUFest Influencer, I promoted OTSUFest events through social media and peer-to-peer engagement. I created and shared digital content highlighting event activities and schedules, collaborated with the OTSU marketing team, and engaged with students online and on campus to drive participation.',
       },
@@ -80,9 +93,10 @@ export const experienceByOrg = [
     org: 'OTU GDSC',
     employmentType: 'Permanent Part-time',
     roles: [
+      { title: 'Technology Director', dateRange: 'Sep 2026 - Present' },
       {
         title: 'Vice President of Events',
-        dateRange: 'Jun 2025 - Present · 9 mos',
+        dateRange: 'Jun 2025 - Aug 2026',
         location: 'Oshawa, Ontario, Canada',
         workMode: 'On-site',
         description: 'As Vice President of Events, I lead the planning, coordination, and execution of technical and community-focused events. I oversee the full event lifecycle from ideation to post-event evaluation, collaborate with internal teams and sponsors to deliver workshops and networking sessions, manage timelines and volunteers, and contribute to outreach and marketing efforts to maximize attendance and engagement.',
@@ -95,7 +109,7 @@ export const experienceByOrg = [
     roles: [
       {
         title: 'University Representative',
-        dateRange: 'Sep 2025 - Present · 6 mos',
+        dateRange: 'Sep 2025 - Nov 2026',
         location: 'Brampton, Ontario, Canada',
         workMode: 'Hybrid',
         description: 'As a University Representative, I served as a liaison between the organization and the university community, representing the brand at campus events and student initiatives. I promoted programs and events to students, supported outreach by coordinating with student groups and sharing information through digital platforms, and gathered student feedback to improve outreach strategies.',

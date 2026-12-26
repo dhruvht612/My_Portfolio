@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import SkipLink from '../../components/SkipLink'
 import { SupabaseConfigureHintBody } from '../../components/admin/SupabaseConfigureHint'
 import { useAuth } from '../../hooks/useAuth'
@@ -10,7 +10,10 @@ export default function AdminLogin() {
   const { session, loading, configured } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [searchParams] = useSearchParams()
+  const [error, setError] = useState(() =>
+    searchParams.get('denied') === '1' ? 'This account does not have admin access.' : '',
+  )
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {

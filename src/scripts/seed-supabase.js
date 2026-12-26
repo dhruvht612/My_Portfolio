@@ -153,7 +153,6 @@ async function main() {
     social_links: {
       github: 'https://github.com/dhruvht612',
       linkedin: 'https://linkedin.com/in/dhruv-thakar-ba46aa296',
-      instagram: 'https://www.instagram.com/dhruv_200612/?hl=en',
       email: 'thakardhruvh@gmail.com',
     },
     resume_url: '',

@@ -9,6 +9,9 @@ export function fetchGithub(query) {
   if (!memo.has(query)) {
     const p = fetch(`/api/github?${query}`)
       .then(async (r) => {
+        /* An SPA fallback or proxy error page answers with HTML and a 200: that is
+           not data, and treating it as {} crashes every panel reading it. */
+        if (!/json/i.test(r.headers.get('content-type') ?? '')) throw Object.assign(new Error('not_json'), { code: 'not_json' })
         const body = await r.json().catch(() => ({}))
         if (!r.ok) throw Object.assign(new Error(body.error || `http_${r.status}`), { code: body.error || 'http' })
         return body

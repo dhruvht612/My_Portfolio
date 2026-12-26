@@ -45,7 +45,7 @@ export const projects = [
     ],
     tech: ['React', 'Node.js', 'Express', 'SQLite', 'Prisma', 'Plaid', 'Ollama'],
     categories: ['react', 'node', 'javascript'],
-    links: { live: '#', code: '#' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/Wisely' },
   },
   {
     id: 'qr-code-generator',
@@ -62,7 +62,7 @@ export const projects = [
     ],
     tech: ['Node.js', 'JavaScript', 'Inquirer', 'qr-image', 'fs'],
     categories: ['node', 'javascript'],
-    links: { live: '#', code: 'https://github.com/yourusername/qr-code-generator' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/QR-Code-Generator-Node.js-CLI-App-' },
   },
   {
     id: 'huffman-compression',
@@ -79,7 +79,7 @@ export const projects = [
     ],
     tech: ['Java', 'Huffman Coding', 'Data Structures', 'OOP'],
     categories: ['java'],
-    links: { live: '#', code: '#' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/File-Compression-Tool' },
   },
   {
     id: 'book-catalog',
@@ -96,7 +96,7 @@ export const projects = [
     ],
     tech: ['JavaScript', 'HTML', 'CSS'],
     categories: ['javascript', 'css'],
-    links: { live: '#', code: '#' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/Book_Catalog_System_Aplication' },
   },
   {
     id: 'before-the-appointment',
@@ -133,7 +133,7 @@ export const projects = [
     ],
     tech: ['React', 'Vite', 'Tailwind CSS', 'React Router', 'Recharts', 'Axios'],
     categories: ['react', 'javascript', 'css'],
-    links: { live: '#', code: '#' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/farmflight-ai' },
   },
   {
     id: 'internix',
@@ -163,7 +163,7 @@ export const projects = [
       'Sonner',
     ],
     categories: ['react', 'javascript', 'css'],
-    links: { live: '#', code: '#' },
+    links: { live: '#', code: 'https://github.com/dhruvht612/Internix-AI-Internship-Copilot' },
     disabled: true,
   },
   {
@@ -183,7 +183,7 @@ export const projects = [
     ],
     tech: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'Socket.io', 'Howler.js', 'JavaScript', 'CSS'],
     categories: ['react', 'node', 'javascript', 'css'],
-    links: { live: '#', code: '#' },
+    links: { live: 'https://connectly-kappa-umber.vercel.app', code: 'https://github.com/dhruvht612/Connectly' },
     disabled: true,
   },
 ]

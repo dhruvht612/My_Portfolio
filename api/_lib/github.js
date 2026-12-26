@@ -22,8 +22,13 @@ export class GithubError extends Error {
 export function config(env = process.env) {
   const username = (env.GITHUB_USERNAME || 'dhruvht612').trim()
   if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(username)) throw new GithubError('bad_config', 500)
-  return { username, token: env.GITHUB_TOKEN?.trim() || null }
+  /* Repos never shown by name or link (feed, repo list). Comma-separated, case-insensitive
+     substrings of "owner/name". Totals and language shares still count them. */
+  const hide = (env.GITHUB_HIDE_REPOS ?? 'zenduit').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+  return { username, token: env.GITHUB_TOKEN?.trim() || null, hide }
 }
+
+const hidden = (cfg, fullName) => (cfg.hide ?? []).some((h) => String(fullName).toLowerCase().includes(h))
 
 /* ------------------------------------------------------------ transport */
 
@@ -242,7 +247,7 @@ export async function loadOverview(cfg) {
       : shapeLanguages(own.filter((r) => r.language).map((r) => ({ name: r.language, size: 1 })), 'repos'),
     contributions: gqlOk ? shapeContributions(gql.contributionsCollection) : null,
     unavailable: gqlOk ? null : { contributions: 'no_token' },
-    repos,
+    repos: repos.filter((r) => !hidden(cfg, `${cfg.username}/${r.name}`)),
   }
 }
 
@@ -260,7 +265,7 @@ export async function loadActivity(cfg) {
   ])
   const commitLists = recent.status === 'fulfilled'
     ? await Promise.allSettled(
-        recent.value.filter((r) => !r.private).map((r) =>
+        recent.value.filter((r) => !r.private && !hidden(cfg, r.full_name)).map((r) =>
           gh(`/repos/${r.full_name}/commits?author=${username}&per_page=6`, { token }).then((cs) => cs.map((c) => shapeCommit(c, r.full_name))),
         ),
       )
@@ -272,7 +277,7 @@ export async function loadActivity(cfg) {
     ...(events.status === 'fulfilled' ? events.value.map(shapeEvent).filter(Boolean) : []),
     ...commitLists.flatMap((c) => (c.status === 'fulfilled' ? c.value : [])),
   ]
-    .filter((i) => i.at)
+    .filter((i) => i.at && !hidden(cfg, i.repo))
     .sort((a, b) => (a.at < b.at ? 1 : -1))
     .slice(0, 16)
 

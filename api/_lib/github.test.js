@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import handler from '../github.js'
-import { _resetCache, cached, parseQuery, shapeCommit, shapeContributions, shapeEvent, shapeLanguages } from './github.js'
+import { _resetCache, cached, config, loadActivity, loadOverview, parseQuery, shapeCommit, shapeContributions, shapeEvent, shapeLanguages } from './github.js'
 
 const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers })
 
@@ -16,6 +16,27 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   _resetCache()
+})
+
+describe('hidden repos', () => {
+  it('drops hidden repos from the feed and repo list, by default ZenduIT', async () => {
+    const cfg = config({})
+    expect(cfg.hide).toEqual(['zenduit'])
+    const ev = (id, repo) => ({ id, type: 'CreateEvent', repo: { name: repo }, created_at: '2026-12-01T00:00:00Z', payload: { ref_type: 'repository' } })
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      if (url.includes('/events/public')) return json([ev('1', 'u/Zenduit_Operations_Dashboard'), ev('2', 'u/Wisely')])
+      if (url.includes('/repos?type=owner')) return json([{ name: 'Zenduit_Operations_Dashboard', full_name: 'u/Zenduit_Operations_Dashboard' }, { name: 'Wisely', full_name: 'u/Wisely' }])
+      if (url.includes('/commits')) return json([])
+      return json({ login: 'u', public_repos: 2 })
+    }))
+    const { items } = await loadActivity({ ...cfg, username: 'u' })
+    expect(items.map((i) => i.repo)).toEqual(['u/Wisely'])
+    expect(fetch.mock.calls.some(([u]) => u.includes('Zenduit_Operations_Dashboard/commits'))).toBe(false)
+    const { repos, totals } = await loadOverview({ ...cfg, username: 'u' })
+    expect(repos.map((r) => r.name)).toEqual(['Wisely'])
+    expect(totals.publicRepos).toBe(2)
+    expect(config({ GITHUB_HIDE_REPOS: '' }).hide).toEqual([])
+  })
 })
 
 describe('parseQuery', () => {
