@@ -389,10 +389,6 @@ function HoverFooter({
           )}
 
           <div className="flex items-center gap-2">
-            <Link to="/admin/login" className="footer-mini-link">
-              <i className="fas fa-lock text-[10px]" aria-hidden="true" />
-              Admin
-            </Link>
             <button type="button" onClick={scrollUp} className="footer-mini-link">
               <ArrowUp size={13} aria-hidden="true" />
               Back to top
