@@ -50,7 +50,11 @@ export function featuredSystems(projects = [], min = 4) {
   }))
 }
 
-const MONTHS = { jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12' }
+/* Seasons (co-op terms like "Winter 2027") map to the month the term starts, for sorting. */
+const MONTHS = {
+  jan: '01', feb: '02', mar: '03', apr: '04', may: '05', jun: '06', jul: '07', aug: '08', sep: '09', oct: '10', nov: '11', dec: '12',
+  win: '01', spr: '05', sum: '05', fal: '09',
+}
 function stamp(s) {
   const m = /([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s ?? '')
   return m ? `${m[2]}.${MONTHS[m[1].toLowerCase()] ?? '--'}` : null
@@ -63,6 +67,7 @@ export function experienceLog(orgs = []) {
       const range = String(r.dateRange ?? '').split('·')[0]
       const [from, to] = range.split(/\s+[-–—]\s+/)
       const live = /present/i.test(to ?? '')
+      const incoming = /incoming/i.test(to ?? '')
       return {
         org: o.org,
         orgSub: o.orgSub,
@@ -72,8 +77,9 @@ export function experienceLog(orgs = []) {
         description: r.description,
         bullets: r.bullets,
         start: stamp(from),
-        end: live ? 'NOW' : stamp(to),
+        end: live ? 'NOW' : incoming ? 'NEXT' : stamp(to),
         live,
+        incoming,
       }
     }),
   )

@@ -34,6 +34,15 @@ describe('portfolioSystems', () => {
     expect(log.find((r) => r.title === 'Director of Outreach')).toMatchObject({ start: '2026.02', end: 'NOW', live: true })
   })
 
+  it('logs an incoming co-op term as incoming, sorted by its season', () => {
+    const [next, now] = experienceLog([
+      { org: 'A', roles: [{ title: 'Now', dateRange: 'Sep 2026 - Present' }] },
+      { org: 'B', roles: [{ title: 'Next', dateRange: 'Winter 2027 - Incoming' }] },
+    ])
+    expect(next).toMatchObject({ title: 'Next', start: '2027.01', end: 'NEXT', live: false, incoming: true })
+    expect(now).toMatchObject({ title: 'Now', live: true, incoming: false })
+  })
+
   it('builds one module per skill group plus the shipped stack', () => {
     const mods = skillModules(skillGroups, projects)
     expect(mods.slice(0, skillGroups.length).map((m) => m.title)).toEqual(skillGroups.map((g) => g.title))

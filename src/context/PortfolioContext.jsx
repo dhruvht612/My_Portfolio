@@ -83,7 +83,6 @@ export const heroSocials = [
   { href: 'https://github.com/dhruvht612', label: "Visit Dhruv's GitHub profile (opens in new tab)", icon: 'fab fa-github', ring: 'focus:ring-[#5b7cf5]', tooltip: 'GitHub' },
   { href: 'https://linkedin.com/in/dhruv-thakar-ba46aa296', label: "Visit Dhruv's LinkedIn profile (opens in new tab)", icon: 'fab fa-linkedin', ring: 'focus:ring-[#4169E1]', tooltip: 'LinkedIn' },
   { href: 'mailto:thakardhruvh@gmail.com', label: 'Send email to thakardhruvh@gmail.com', icon: 'fas fa-envelope', ring: 'focus:ring-[#facc15]', tooltip: 'Email' },
-  { href: 'https://www.instagram.com/dhruv_200612/?hl=en', label: "Visit Dhruv's Instagram profile (opens in new tab)", icon: 'fab fa-instagram', ring: 'focus:ring-[#ec4899]', tooltip: 'Instagram' },
 ]
 
 /* `detail` is revealed on stat-card hover/focus. Each string is derived from
@@ -111,7 +110,7 @@ export const projectStats = [
 
 export const contactCards = [
   { title: 'Email', value: 'thakardhruvh@gmail.com', icon: 'fas fa-envelope', href: 'mailto:thakardhruvh@gmail.com', accent: 'from-[var(--color-blue-soft)] to-[var(--color-blue-medium)]' },
-  { title: 'Location', value: 'Oshawa, Ontario, Canada', icon: 'fas fa-map-marker-alt', accent: 'from-[var(--color-blue-medium)] to-[var(--color-blue-soft)]' },
+  { title: 'Location', value: 'Greater Toronto Area', icon: 'fas fa-map-marker-alt', accent: 'from-[var(--color-blue-medium)] to-[var(--color-blue-soft)]' },
   { title: 'Availability', value: 'Open to Opportunities', icon: 'fas fa-check-circle', accent: 'from-[var(--color-success)]/20 to-emerald-500/20' },
 ]
 
