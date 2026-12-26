@@ -2,6 +2,8 @@ import { useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { usePortfolio } from '../../context/PortfolioContext'
 import { trackProjectClick } from '../../hooks/usePageView'
+import { useGithub } from '../../hooks/useGithub'
+import { formatNumber, repoFor, timeAgo } from '../../lib/github'
 import { ArrowIcon, HudCorners, SectionHead, SplitHeading } from './shared'
 import { featuredSystems, pad2, splitTitle } from './portfolioSystems'
 
@@ -14,6 +16,8 @@ export default function FuturisticProjectScene() {
   const featured = useMemo(() => featuredSystems(projects), [projects])
   const rest = projects.filter((p) => !featured.some((f) => f.project === p))
   const Row = own ? 'div' : Link
+  /* shared with the telemetry section: one request per page load */
+  const overview = useGithub('scope=overview').data
 
   return (
     <section className="sec" id="projects" data-cam="2" data-name="Subsystems" aria-labelledby="projects-title">
@@ -29,6 +33,7 @@ export default function FuturisticProjectScene() {
       <div className="systems">
         {featured.map((s, i) => {
           const p = s.project
+          const repo = repoFor(s.code, overview)
           return (
             <article key={p.id ?? s.name} className="system" data-focus={i} aria-labelledby={`sys-${i}`}>
               <div className="sys-view" data-view={s.view} data-rv="up">
@@ -56,6 +61,18 @@ export default function FuturisticProjectScene() {
                     </div>
                   ) : null}
                   {p.badge?.label ? <div><dt>Class</dt><dd>{p.badge.label}</dd></div> : null}
+                  {repo ? (
+                    <div>
+                      <dt>Repo</dt>
+                      <dd className="sys-repo">
+                        {[
+                          repo.stars ? `★ ${formatNumber(repo.stars)}` : null,
+                          repo.language,
+                          repo.pushedAt ? `Updated ${timeAgo(repo.pushedAt)}` : null,
+                        ].filter(Boolean).join(' · ')}
+                      </dd>
+                    </div>
+                  ) : null}
                 </dl>
                 <div className="sys-links">
                   {s.code ? (
