@@ -6,6 +6,9 @@ import './styles/base.css'
 import './index.css'
 import './styles/interactions.css'
 import App from './App.jsx'
+import { installErrorReporting } from './lib/reportError'
+
+installErrorReporting()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

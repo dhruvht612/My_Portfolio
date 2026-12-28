@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { reportError } from '../lib/reportError'
 
 /**
  * Catches render-time errors in the subtree and shows a recoverable fallback
@@ -15,6 +16,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
+    reportError(error, 'render')
     if (import.meta.env.DEV) {
       console.error('ErrorBoundary caught:', error, info)
     }

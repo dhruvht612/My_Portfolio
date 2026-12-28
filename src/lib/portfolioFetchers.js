@@ -358,6 +358,7 @@ export async function fetchPortfolioFromSupabase(client) {
     educationRes,
     beyondRes,
     goalsRes,
+    flagsRes,
   ] = await Promise.all([
     client.from('profile').select('*').single(),
     client.from('experiences').select('*').order('display_order', { ascending: true }),
@@ -368,8 +369,10 @@ export async function fetchPortfolioFromSupabase(client) {
     client.from('education').select('*').maybeSingle(),
     client.from('beyond_stats').select('*').order('display_order', { ascending: true }),
     client.from('goals').select('*').order('type', { ascending: false }),
+    client.from('feature_flags').select('id, enabled'),
   ])
 
+  /* flagsRes is left out on purpose: without flags everything stays on */
   const checks = [
     profileRes,
     experiencesRes,
@@ -412,5 +415,6 @@ export async function fetchPortfolioFromSupabase(client) {
     beyondStats,
     goals,
     footerBadges,
+    flags: Object.fromEntries((flagsRes.data ?? []).map((f) => [f.id, f.enabled])),
   }
 }

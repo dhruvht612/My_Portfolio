@@ -129,6 +129,7 @@ export const footerBadges = [
 
 export const initialChatMessages = [{ id: 1, from: 'bot', text: 'Hey there! 👋 Ready to build something amazing together?' }]
 
+const NO_FLAGS = {}
 const PortfolioContext = createContext(null)
 
 export function PortfolioProvider({ children }) {
@@ -171,6 +172,8 @@ export function PortfolioProvider({ children }) {
       /* Supabase-backed when the remote slice loads; the module const is the static
          fallback used before/without Supabase. */
       footerBadges: slice.footerBadges ?? footerBadges,
+      /* { [id]: boolean } from feature_flags; test `flags.x === false`, so unknown means on */
+      flags: slice.flags ?? NO_FLAGS,
       focusAreas: slice.focusAreas,
       educationHighlights: slice.educationHighlights,
       initialChatMessages,

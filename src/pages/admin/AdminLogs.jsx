@@ -1,11 +1,16 @@
 import { ScrollText } from 'lucide-react'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
+import SiteErrors from '../../components/admin/SiteErrors'
 import { InteractiveLogsTable } from '@/components/ui/interactive-logs-table-shadcnui'
 
-/** Demo page: sample log rows only (no live health coupling). */
+/** Real crash reports first; the explorer below still shows sample rows only. */
 export default function AdminLogs() {
   return (
     <div className="mx-auto max-w-[1400px] space-y-8">
+      <section className="admin-card-premium space-y-4 p-6 md:p-8">
+        <AdminPageHeader eyebrow="Live" title="Site errors" description="Crashes in visitors' browsers, newest first." />
+        <SiteErrors />
+      </section>
       <div className="admin-card-premium p-6 md:p-8">
         <AdminPageHeader
           eyebrow="Observability"
