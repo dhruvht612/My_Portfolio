@@ -5,10 +5,11 @@ import { trackProjectClick } from '../../hooks/usePageView'
 import { useGithub } from '../../hooks/useGithub'
 import { formatNumber, repoFor, timeAgo } from '../../lib/github'
 import { ArrowIcon, HudCorners, SectionHead, SplitHeading } from './shared'
-import { featuredSystems, pad2, splitTitle } from './portfolioSystems'
+import { featuredSystems, pad2, screenshotFor, splitTitle } from './portfolioSystems'
 
 /* Scene 2 — the project network. Each featured project is a subsystem with
-   a live window onto its own district of the city; the rest are indexed. */
+   a real screenshot (or, without one, a live window onto its own district of
+   the city); the rest are indexed. */
 export default function FuturisticProjectScene() {
   const { projects } = usePortfolio()
   /* on /projects this is the page: its heading is the h1 and it doesn't link to itself */
@@ -34,17 +35,26 @@ export default function FuturisticProjectScene() {
         {featured.map((s, i) => {
           const p = s.project
           const repo = repoFor(s.code, overview)
+          const shot = screenshotFor(p)
           return (
             <article key={p.id ?? s.name} className="system" data-focus={i} aria-labelledby={`sys-${i}`}>
-              <div className="sys-view" data-view={s.view} data-rv="up">
-                <span className="sys-fr" data-frame>
-                  <HudCorners />
-                  <span className="sys-lab" aria-hidden="true">
-                    <b><span className="dot dot--blue" />{s.system}</b>
-                    <span>Live</span>
+              {shot ? (
+                <div className="sys-view" data-rv="up">
+                  <span className="sys-fr sys-fr--shot">
+                    <img {...shot} sizes="(max-width: 1080px) 92vw, 52vw" loading="lazy" decoding="async" />
                   </span>
-                </span>
-              </div>
+                </div>
+              ) : (
+                <div className="sys-view" data-view={s.view} data-rv="up">
+                  <span className="sys-fr" data-frame>
+                    <HudCorners />
+                    <span className="sys-lab">
+                      <b aria-hidden="true"><span className="dot dot--blue" />{s.system}</b>
+                      <span>No screenshot yet</span>
+                    </span>
+                  </span>
+                </div>
+              )}
               <div className="sys-info" data-rv="up">
                 <div className="sys-num"><b>{pad2(i + 1)}</b> / Subsystem · {s.system}</div>
                 <h3 id={`sys-${i}`}>{s.name}</h3>
@@ -105,10 +115,13 @@ export default function FuturisticProjectScene() {
             {own ? null : <Link className="arrowlink" to="/projects"><span>Project archive</span><span className="ar"><ArrowIcon /></span></Link>}
           </div>
           <ol>
-            {rest.map((p, i) => (
+            {rest.map((p, i) => {
+              const shot = screenshotFor(p)
+              return (
               <li key={p.id ?? p.title}>
                 <Row {...(own ? {} : { to: '/projects' })}>
                   <span className="n">{pad2(featured.length + i + 1)}</span>
+                  <span className="th">{shot ? <img {...shot} sizes="128px" loading="lazy" decoding="async" /> : null}</span>
                   <span className="t">{splitTitle(p.title).name}</span>
                   <span className="s">{(p.tech ?? []).slice(0, 4).join(' · ')}</span>
                   <span className="st">
@@ -117,7 +130,8 @@ export default function FuturisticProjectScene() {
                   </span>
                 </Row>
               </li>
-            ))}
+              )
+            })}
           </ol>
         </div>
       ) : null}

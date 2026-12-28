@@ -1,4 +1,5 @@
-import { experienceLog, featuredSystems, isRealLink, skillModules, splitTitle } from './portfolioSystems'
+import { existsSync } from 'node:fs'
+import { experienceLog, featuredSystems, isRealLink, screenshotFor, skillModules, splitTitle } from './portfolioSystems'
 import { projects } from '../../data/projects'
 import { experienceByOrg } from '../../data/experience'
 import { skillGroups } from '../../data/skills'
@@ -7,6 +8,16 @@ describe('portfolioSystems', () => {
   it('splits a project title on its dash', () => {
     expect(splitTitle('Wisely – Goal-Based Spending Tracker')).toEqual({ name: 'Wisely', tagline: 'Goal-Based Spending Tracker' })
     expect(splitTitle('Farm Flight')).toEqual({ name: 'Farm Flight', tagline: '' })
+  })
+
+  it('finds a shipped screenshot for every project except Trail', () => {
+    const missing = projects.filter((p) => !screenshotFor(p)).map((p) => p.id)
+    expect(missing).toEqual(['trail'])
+    projects.map(screenshotFor).filter(Boolean).forEach(({ src, alt }) => {
+      expect(existsSync(`public${src}`)).toBe(true)
+      expect(existsSync(`public${src.replace('.webp', '-480.webp')}`)).toBe(true)
+      expect(alt).toBeTruthy()
+    })
   })
 
   it('treats placeholders as missing links', () => {
