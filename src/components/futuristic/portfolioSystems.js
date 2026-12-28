@@ -16,6 +16,27 @@ const SUBSYSTEMS = [
 ]
 const SPARE_VIEWS = ['health', 'builders', 'grid', 'network']
 
+/* Real screenshots of each project, matched by title like SUBSYSTEMS above.
+   Files: public/images/projects/<file>.webp plus a 480px-wide <file>-480.webp. */
+const SCREENSHOTS = [
+  { match: /wisely/i, file: 'wisely', alt: 'Wisely dashboard with spending goals and recent transactions, using sample data' },
+  { match: /qr code/i, file: 'qr-code-generator', alt: 'Terminal running the QR code generator, above the QR code it produced for this site' },
+  { match: /huffman/i, file: 'huffman-compression', alt: 'Terminal output of the Huffman tool compressing a text file and restoring it unchanged' },
+  { match: /book catalog/i, file: 'book-catalog', alt: 'Book Catalog page with a search box and three listed books' },
+  { match: /before the appointment/i, file: 'before-the-appointment', alt: 'Before the Appointment landing page: turn messy symptoms into clear, doctor-ready summaries' },
+  { match: /farm\s*flight/i, file: 'farm-flight', alt: 'Farm Flight dashboard with crop health and drone mission charts, using demo data' },
+  { match: /internix/i, file: 'internix', alt: 'Internix landing page with a sample internship match card' },
+  { match: /connectly/i, file: 'connectly', alt: 'Connectly landing page with a preview of its chat and presence panels' },
+]
+
+/** `<img>` props for a project's screenshot, or null when there isn't one. */
+export function screenshotFor(project) {
+  const shot = SCREENSHOTS.find((s) => s.match.test(project?.title ?? ''))
+  if (!shot) return null
+  const base = `/images/projects/${shot.file}`
+  return { src: `${base}.webp`, srcSet: `${base}-480.webp 480w, ${base}.webp 1440w`, width: 1440, height: 900, alt: shot.alt }
+}
+
 export const pad2 = (n) => String(n).padStart(2, '0')
 
 /* '#' and the seed data's `yourusername` placeholder are not real links. */
