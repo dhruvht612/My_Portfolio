@@ -253,14 +253,17 @@ export default function AdminSkills() {
         title="Delete skill group?"
         message={
           nChild > 0
-            ? `This will delete ${nChild} child skill(s) due to ON DELETE CASCADE. This cannot be undone.`
+            ? `This will delete ${nChild} skill(s) in it. You can undo this for 10 seconds after deleting.`
             : 'Delete this empty group?'
         }
         confirmLabel="Delete group"
         danger
         onClose={() => setDeleteGroup(null)}
         onConfirm={async () => {
-          if (deleteGroup) await groupsCrud.remove(deleteGroup.id)
+          if (deleteGroup) {
+            const children = skillsCrud.rows.filter((r) => r.skill_group_id === deleteGroup.id)
+            await groupsCrud.remove(deleteGroup.id, children.map((row) => ({ table: 'skills', row })))
+          }
           setDeleteGroup(null)
         }}
       />
@@ -268,7 +271,7 @@ export default function AdminSkills() {
       <ConfirmDialog
         open={!!deleteSkill}
         title="Delete skill?"
-        message="This cannot be undone."
+        message="You can undo this for 10 seconds after deleting."
         confirmLabel="Delete"
         danger
         onClose={() => setDeleteSkill(null)}
