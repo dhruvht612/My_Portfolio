@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { z } from 'zod'
+import { z } from '../../schemas/zod'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useFormContext } from 'react-hook-form'
 import AdminFormWizard from '../../components/admin/AdminFormWizard'
