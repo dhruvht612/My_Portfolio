@@ -398,6 +398,7 @@ html.dt-city-page{ scroll-behavior:auto; background:#04060b; }
 .dt-city .form :disabled{ opacity:.55; cursor:not-allowed; }
 .dt-city .form .fin-actions{ margin-top:4px; }
 .dt-city .form-status{ font-family:var(--f-mono); font-size:12px; color:var(--bone-dim); }
+.dt-city .form [aria-invalid="true"]{ border-color:var(--signal-hot); }
 .dt-city .form-status.err{ color:var(--signal-hot); }
 
 .dt-city .foot{ position:relative; margin-top:clamp(60px,10vh,120px); padding-top:24px; border-top:1px solid var(--line-soft); }
