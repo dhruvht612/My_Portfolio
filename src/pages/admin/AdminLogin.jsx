@@ -7,9 +7,10 @@ import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
-  const { session, loading, configured } = useAuth()
+  const { session, loading, configured, mfaRequired, signOut } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
   const [searchParams] = useSearchParams()
   const [error, setError] = useState(() =>
     searchParams.get('denied') === '1' ? 'This account does not have admin access.' : '',
@@ -17,10 +18,10 @@ export default function AdminLogin() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    if (!loading && configured && session) {
+    if (!loading && configured && session && !mfaRequired) {
       navigate('/admin', { replace: true })
     }
-  }, [loading, configured, session, navigate])
+  }, [loading, configured, session, mfaRequired, navigate])
 
   const inputClass =
     'admin-auth-input w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 text-slate-50 shadow-inner focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35 transition-all'
@@ -37,9 +38,25 @@ export default function AdminLogin() {
     setSubmitting(false)
     if (signError) {
       setError(signError.message || 'Could not sign in.')
-      return
     }
-    navigate('/admin', { replace: true })
+    /* the effect above moves on once useAuth knows whether a code is needed */
+  }
+
+  const handleCode = async (e) => {
+    e.preventDefault()
+    setError('')
+    setSubmitting(true)
+    try {
+      const { data, error: listError } = await supabase.auth.mfa.listFactors()
+      if (listError) throw listError
+      const { error: codeError } = await supabase.auth.mfa.challengeAndVerify({ factorId: data.totp[0]?.id, code: code.trim() })
+      if (codeError) throw codeError
+    } catch (err) {
+      setError(err.message || 'Could not check that code.')
+      setCode('')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   if (loading && configured) {
@@ -74,6 +91,39 @@ export default function AdminLogin() {
               <p className="font-semibold text-amber-50">Supabase not configured</p>
               <SupabaseConfigureHintBody className="mt-2 text-amber-100/90" />
             </div>
+          ) : mfaRequired ? (
+            <form onSubmit={handleCode} className="space-y-4">
+              <div>
+                <label htmlFor="admin-code" className="mb-1.5 block text-xs font-medium text-[var(--color-text-muted)]">
+                  6-digit code from your authenticator app
+                </label>
+                <input
+                  id="admin-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  required
+                  value={code}
+                  onChange={(ev) => setCode(ev.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              {error ? (
+                <p className="text-sm text-red-300" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="theme-btn theme-btn-primary w-full py-3 text-sm font-semibold disabled:opacity-60"
+              >
+                {submitting ? 'Checking…' : 'Continue'}
+              </button>
+              <button type="button" onClick={signOut} className="w-full text-xs text-[var(--color-text-muted)] hover:underline">
+                Use a different account
+              </button>
+            </form>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

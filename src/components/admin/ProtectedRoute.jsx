@@ -4,10 +4,10 @@ import { useAuth } from '../../hooks/useAuth'
 import PageLoader from '../PageLoader'
 
 export default function ProtectedRoute({ children }) {
-  const { session, loading, configured, isAdmin, signOut } = useAuth()
+  const { session, loading, configured, isAdmin, mfaRequired, signOut } = useAuth()
   if (!configured) return <Navigate to="/admin/login" replace />
   if (loading) return <PageLoader />
-  if (!session) return <Navigate to="/admin/login" replace />
+  if (!session || mfaRequired) return <Navigate to="/admin/login" replace />
   if (!isAdmin) return <SignOutNonAdmin signOut={signOut} />
   return children
 }
