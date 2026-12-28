@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../../lib/supabase'
+import { isSupabaseConfigured, loadSupabase } from '../../lib/supabaseEnv'
 import { ArrowIcon } from './shared'
 
 const IDLE = { busy: false, sent: false, error: null }
@@ -8,7 +8,7 @@ const IDLE = { busy: false, sent: false, error: null }
    insert the old Contact page made (src/components/Contact.jsx). */
 export default function FuturisticContactForm() {
   const [st, setSt] = useState(IDLE)
-  const off = !isSupabaseConfigured || !supabase
+  const off = !isSupabaseConfigured
 
   async function onSubmit(e) {
     e.preventDefault()
@@ -19,6 +19,7 @@ export default function FuturisticContactForm() {
     if (!/\S+@\S+\.\S+/.test(email)) return setSt({ ...IDLE, error: 'Please enter a valid email address.' })
     setSt({ ...IDLE, busy: true })
     try {
+      const supabase = await loadSupabase()
       const { error } = await supabase.from('contact_submissions').insert({ name, email, message })
       setSt(error ? { ...IDLE, error: error.message || 'Could not send your message. Please try again or use email above.' } : { ...IDLE, sent: true })
     } catch {
