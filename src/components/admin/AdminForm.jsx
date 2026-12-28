@@ -11,6 +11,17 @@ import { useToast } from '../../hooks/useToast'
 const inputClass =
   'admin-field-input w-full rounded-xl border border-slate-500/25 px-3 py-2 text-sm shadow-sm placeholder:text-slate-500 focus:border-sky-400/45 focus:outline-none focus:ring-2 focus:ring-sky-400/25'
 
+/** The error's own message, or the first one inside a list field (e.g. item 2 of an array). */
+function firstMessage(err) {
+  if (!err || typeof err !== 'object') return undefined
+  if (typeof err.message === 'string') return err.message
+  for (const [k, v] of Object.entries(err)) {
+    const m = k === 'ref' ? undefined : firstMessage(v)
+    if (m) return m
+  }
+  return undefined
+}
+
 /**
  * @param {import('zod').ZodTypeAny} schema
  * @param {object} defaultValues
@@ -50,20 +61,23 @@ export default function AdminForm({
     formState: { errors, isSubmitting },
   } = methods
 
+  const onInvalid = () => toast.error('Not saved. Check the highlighted fields.')
   const submit = handleSubmit(async (values) => {
     try {
       await onSubmit(values)
     } catch (e) {
       toast.error(e.message || 'Save failed')
     }
-  })
+  }, onInvalid)
 
   const renderField = (field) => {
     const err = field.name.includes('.')
       ? field.name.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), errors)
       : errors[field.name]
 
-    const errMsg = err && typeof err === 'object' && 'message' in err ? err.message : typeof err === 'string' ? err : undefined
+    const errMsg = firstMessage(err)
+    const errId = `${field.name}-error`
+    const a11y = { id: field.name, 'aria-invalid': !!errMsg, 'aria-describedby': errMsg ? errId : undefined }
 
     let controlEl = null
     switch (field.type) {
@@ -73,6 +87,7 @@ export default function AdminForm({
           <>
             <input
               type={field.type}
+              {...a11y}
               {...register(
                 field.name,
                 field.onBlur
@@ -97,12 +112,12 @@ export default function AdminForm({
         break
       case 'textarea':
         controlEl = (
-          <textarea {...register(field.name)} disabled={disabled} rows={field.rows || 4} className={inputClass} />
+          <textarea {...a11y} {...register(field.name)} disabled={disabled} rows={field.rows || 4} className={inputClass} />
         )
         break
       case 'number':
         controlEl = (
-          <input type="number" step={field.step || 1} {...register(field.name, { valueAsNumber: true })} disabled={disabled} className={inputClass} />
+          <input type="number" {...a11y} step={field.step || 1} {...register(field.name, { valueAsNumber: true })} disabled={disabled} className={inputClass} />
         )
         break
       case 'slider':
@@ -150,7 +165,7 @@ export default function AdminForm({
         break
       case 'select':
         controlEl = (
-          <select {...register(field.name)} disabled={disabled} className={inputClass}>
+          <select {...a11y} {...register(field.name)} disabled={disabled} className={inputClass}>
             {(field.options || []).map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -309,7 +324,7 @@ export default function AdminForm({
         </label>
         {controlEl}
         {errMsg ? (
-          <p className="text-xs text-red-300" role="alert">
+          <p id={errId} className="text-xs text-red-300" role="alert">
             {String(errMsg)}
           </p>
         ) : null}
@@ -350,7 +365,7 @@ export default function AdminForm({
               {isSubmitting ? 'Saving…' : submitLabel}
             </button>
           ) : null}
-          {extraFooter ? <div className="flex flex-wrap gap-2">{extraFooter({ ...methods, getValues, trigger })}</div> : null}
+          {extraFooter ? <div className="flex flex-wrap gap-2">{extraFooter({ ...methods, handleSubmit: (fn) => handleSubmit(fn, onInvalid) })}</div> : null}
         </div>
       )}
     </form>
