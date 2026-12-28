@@ -10,11 +10,15 @@ vi.mock('../../lib/supabaseEnv', () => ({
   loadSupabase: async () => ({ from: (table) => ({ insert: (row) => h.insert(table, row) }) }),
 }))
 
+const flags = vi.hoisted(() => ({}))
+vi.mock('../../context/PortfolioContext', () => ({ usePortfolio: () => ({ flags }) }))
+
 const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
 describe('FuturisticContactForm', () => {
   beforeEach(() => {
     h.on = true
+    delete flags.contact_form
     h.insert.mockReset().mockResolvedValue({ error: null })
   })
 
@@ -48,5 +52,21 @@ describe('FuturisticContactForm', () => {
     expect(screen.getByLabelText('Email')).toBeDisabled()
     expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled()
     expect(screen.getByRole('status')).toHaveTextContent('offline')
+  })
+
+  it('names each missing field and focuses the first', async () => {
+    render(<FuturisticContactForm />)
+    fill('Name', 'Ada')
+    fireEvent.submit(screen.getByRole('form'))
+    expect(await screen.findByText('Please write a message.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveAccessibleDescription('Please enter your email address.')
+    expect(screen.getByLabelText('Email')).toHaveFocus()
+    expect(screen.getByLabelText('Name')).toBeValid()
+  })
+
+  it('can be switched off with the contact_form flag', () => {
+    flags.contact_form = false
+    render(<FuturisticContactForm />)
+    expect(screen.getByRole('button', { name: /send message/i })).toBeDisabled()
   })
 })

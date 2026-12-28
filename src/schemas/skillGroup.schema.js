@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 export const skillGroupSchema = z.object({
   group_name: z.string().min(1),

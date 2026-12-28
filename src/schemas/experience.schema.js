@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 export const experienceSchema = z.object({
   organization: z.string().min(1),

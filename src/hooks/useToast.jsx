@@ -1,8 +1,13 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react'
 
+/* Two contexts so the functions stay stable while the list changes: hooks that
+   depend on `toast` (useAdminCrud) would otherwise refetch on every toast, and a
+   failing load would loop. */
 const ToastContext = createContext(null)
+const ToastListContext = createContext([])
 
 function noop() {}
+const NO_PROVIDER = { success: noop, error: noop, dismiss: noop }
 
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
@@ -11,32 +16,36 @@ export function ToastProvider({ children }) {
     setToasts((t) => t.filter((x) => x.id !== id))
   }, [])
 
+  /** @param {{ label: string, onClick: () => void }} [action] button shown in the toast, e.g. Undo */
   const push = useCallback(
-    (type, message) => {
+    (type, message, action) => {
       const id = crypto.randomUUID()
-      setToasts((t) => [...t, { id, type, message }])
-      window.setTimeout(() => dismiss(id), 4500)
+      setToasts((t) => [...t, { id, type, message, action }])
+      window.setTimeout(() => dismiss(id), action ? 10000 : 4500)
     },
     [dismiss],
   )
 
-  const value = useMemo(
+  const api = useMemo(
     () => ({
-      success: (message) => push('success', message),
-      error: (message) => push('error', message),
-      toasts,
+      success: (message, action) => push('success', message, action),
+      error: (message, action) => push('error', message, action),
       dismiss,
     }),
-    [push, toasts, dismiss],
+    [push, dismiss],
   )
 
-  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>
+  return (
+    <ToastContext.Provider value={api}>
+      <ToastListContext.Provider value={toasts}>{children}</ToastListContext.Provider>
+    </ToastContext.Provider>
+  )
 }
 
 export function useToast() {
-  const ctx = useContext(ToastContext)
-  if (!ctx) {
-    return { success: noop, error: noop, toasts: [], dismiss: noop }
-  }
-  return ctx
+  return useContext(ToastContext) ?? NO_PROVIDER
+}
+
+export function useToastList() {
+  return useContext(ToastListContext)
 }
