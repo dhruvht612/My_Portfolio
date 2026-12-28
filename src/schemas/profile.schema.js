@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import { z } from './zod'
 
 const link = z.string().url().or(z.literal('')).optional()
 

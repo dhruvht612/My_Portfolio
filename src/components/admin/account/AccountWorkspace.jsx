@@ -12,6 +12,7 @@ import AccountSecurityPanel from './AccountSecurityPanel'
 import AccountSessionCard from './AccountSessionCard'
 import AccountStatusWidgets from './AccountStatusWidgets'
 import AccountStickyFooter from './AccountStickyFooter'
+import TwoFactorCard from './TwoFactorCard'
 import {
   buildInitialActivity,
   parseUserAgent,
@@ -199,6 +200,7 @@ export default function AccountWorkspace() {
               emailConfirmed={emailConfirmed}
               supabaseConfigured={isSupabaseConfigured}
             />
+            <TwoFactorCard />
             <AccountSessionCard device={device} sessionStartedAt={sessionStartedAt} lastSignIn={lastSignIn} />
           </motion.div>
 

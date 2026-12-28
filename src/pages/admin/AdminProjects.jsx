@@ -277,7 +277,7 @@ export default function AdminProjects() {
       <ConfirmDialog
         open={!!confirmId}
         title="Delete project"
-        message="This cannot be undone."
+        message="You can undo this for 10 seconds after deleting."
         confirmLabel="Delete"
         danger
         onClose={() => setConfirmId(null)}

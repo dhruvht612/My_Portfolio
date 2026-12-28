@@ -115,7 +115,8 @@ export function useSystemHealth() {
 
   const apiBase = useMemo(() => {
     const raw = import.meta.env.VITE_API_URL
-    if (typeof raw !== 'string' || !raw.trim()) return null
+    /* our own /api/health; `npm run dev` does not serve it */
+    if (typeof raw !== 'string' || !raw.trim()) return import.meta.env.PROD ? '/api' : null
     return raw.replace(/\/+$/, '')
   }, [])
 
