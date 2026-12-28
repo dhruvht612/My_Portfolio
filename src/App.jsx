@@ -1,28 +1,33 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, Link, useLocation, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom'
 import { Analytics } from '@vercel/analytics/react'
 import { PortfolioProvider } from './context/PortfolioContext'
 import { ThemeProvider } from './context/ThemeContext'
-import { useAuth } from './hooks/useAuth'
-import ParticlesBackground from './components/ui/particles-bg'
-import CursorGlow from './components/ui/cursor-glow'
 import ErrorBoundary from './components/ErrorBoundary'
+import PageLoader from './components/PageLoader'
 import CityLayout from './components/futuristic/CityLayout'
 import HomePage from './pages/HomePage'
 import RouteSeo from './components/RouteSeo'
-import AboutPage from './pages/AboutPage'
 import ProjectsPage from './pages/ProjectsPage'
 import ExperiencePage from './pages/ExperiencePage'
 import SkillsPage from './pages/SkillsPage'
-import ContactPage from './pages/ContactPage'
 import './index.css'
 
-/* The public pages are eager on purpose: they all render inside one
-   persistent city, and a lazy page suspending under the global Suspense
-   would blank the whole layout, canvas included, on every first visit. */
+/* Home renders every section, so Projects, Experience and Skills are thin
+   wrappers around code it already loaded: splitting them would only add a
+   request. About and Contact carry code of their own. CityLayout has its own
+   Suspense, so a loading page never blanks the city. */
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ContactPage = lazy(() => import('./pages/ContactPage'))
+
+/* only the 404, dev and admin-login backdrops use these */
+const ParticlesBackground = lazy(() => import('./components/ui/particles-bg'))
+const CursorGlow = lazy(() => import('./components/ui/cursor-glow'))
+
 const DevSupabaseStatus = import.meta.env.DEV ? lazy(() => import('./pages/DevSupabaseStatus')) : null
 const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide')) : null
 
+const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute'))
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
@@ -42,38 +47,6 @@ const AdminLogs = lazy(() => import('./pages/admin/AdminLogs'))
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
 const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications'))
 const AdminAccountProfile = lazy(() => import('./pages/admin/AdminAccountProfile'))
-
-function ProtectedRoute({ children }) {
-  const { session, loading, configured, isAdmin, signOut } = useAuth()
-  if (!configured) return <Navigate to="/admin/login" replace />
-  if (loading) return <PageLoader />
-  if (!session) return <Navigate to="/admin/login" replace />
-  if (!isAdmin) return <SignOutNonAdmin signOut={signOut} />
-  return children
-}
-
-/** Signed in but not in admin_users: sign out first (so /admin/login can't bounce back here), then explain. */
-function SignOutNonAdmin({ signOut }) {
-  const navigate = useNavigate()
-  useEffect(() => {
-    signOut().finally(() => navigate('/admin/login?denied=1', { replace: true }))
-  }, [signOut, navigate])
-  return <PageLoader />
-}
-
-function PageLoader() {
-  return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: 'transparent' }}>
-      <div className="text-center space-y-4">
-        <div
-          className="mx-auto h-10 w-10 rounded-full border-2 border-[var(--color-accent)]/30 border-t-[var(--color-accent)]"
-          style={{ animation: 'spin 0.7s linear infinite' }}
-        />
-        <p className="text-sm text-[var(--color-text-muted)] font-medium tracking-wide">Loading...</p>
-      </div>
-    </div>
-  )
-}
 
 /** The old design's backdrop, kept for the routes still on it: particles + glass on 404 and the dev pages,
     backdrop only in the authenticated admin. The city routes bring their own WebGL world. */
@@ -107,11 +80,11 @@ function AmbientLayers() {
         <div className="ambient-backdrop-gradient" />
       </div>
       {!adminApp ? (
-        <>
+        <Suspense fallback={null}>
           <ParticlesBackground />
           <CursorGlow />
           <div className="liquid-glass-overlay" aria-hidden="true" />
-        </>
+        </Suspense>
       ) : null}
     </div>
   )

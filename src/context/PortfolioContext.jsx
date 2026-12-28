@@ -18,7 +18,7 @@ import {
   focusAreas,
   goals,
 } from '../data/portfolioExtras'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { isSupabaseConfigured } from '../lib/supabaseEnv'
 import { useSupabasePortfolioSlice } from '../hooks/useSupabasePortfolioSlice'
 
 export { beyondStats, educationHighlights, focusAreas, goals }
@@ -135,7 +135,7 @@ export function PortfolioProvider({ children }) {
   const { data: remoteSlice, loading: remoteLoading, error: remoteError } = useSupabasePortfolioSlice()
 
   const meta = useMemo(() => {
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured) {
       return { __source: 'fallback', __loading: false, __error: null }
     }
     if (remoteLoading) {

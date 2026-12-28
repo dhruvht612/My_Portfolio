@@ -5,9 +5,9 @@ import FuturisticContactForm from './FuturisticContactForm'
 /* The form is the one place the city writes to Supabase, so the payload it
    sends is pinned here: same table, same three trimmed fields as before. */
 const h = vi.hoisted(() => ({ on: true, insert: vi.fn() }))
-vi.mock('../../lib/supabase', () => ({
+vi.mock('../../lib/supabaseEnv', () => ({
   get isSupabaseConfigured() { return h.on },
-  get supabase() { return h.on ? { from: (table) => ({ insert: (row) => h.insert(table, row) }) } : null },
+  loadSupabase: async () => ({ from: (table) => ({ insert: (row) => h.insert(table, row) }) }),
 }))
 
 const fill = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } })

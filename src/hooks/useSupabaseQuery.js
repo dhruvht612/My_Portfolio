@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { isSupabaseConfigured, supabase } from '../lib/supabase'
+import { isSupabaseConfigured, loadSupabase } from '../lib/supabaseEnv'
 
 /**
  * Generic async read against Supabase. Skips when the client is not configured.
@@ -13,11 +13,11 @@ export function useSupabaseQuery(executor, deps = []) {
   const fnRef = useRef(executor)
   fnRef.current = executor
   const [data, setData] = useState(null)
-  const [loading, setLoading] = useState(Boolean(isSupabaseConfigured && supabase))
+  const [loading, setLoading] = useState(isSupabaseConfigured)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured) {
       setData(null)
       setError(null)
       setLoading(false)
@@ -28,7 +28,7 @@ export function useSupabaseQuery(executor, deps = []) {
     setError(null)
     ;(async () => {
       try {
-        const result = await fnRef.current(supabase)
+        const result = await fnRef.current(await loadSupabase())
         if (!cancelled) setData(result)
       } catch (e) {
         if (!cancelled) {
@@ -43,7 +43,7 @@ export function useSupabaseQuery(executor, deps = []) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- executor ref; deps are caller-controlled
-  }, [isSupabaseConfigured, supabase, ...deps])
+  }, [...deps])
 
   return { data, loading, error }
 }

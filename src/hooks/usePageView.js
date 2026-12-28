@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { supabase } from '../lib/supabase'
+import { isSupabaseConfigured, loadSupabase } from '../lib/supabaseEnv'
 
 function getOrCreateVisitorId() {
   try {
@@ -30,6 +30,16 @@ function getDeviceInfo() {
   return { deviceType, browser }
 }
 
+async function insertView(row, failLabel) {
+  try {
+    const supabase = await loadSupabase()
+    const { error } = await supabase.from('page_views').insert(row)
+    if (error) throw error
+  } catch (e) {
+    console.warn(failLabel, e?.message)
+  }
+}
+
 /**
  * Fire-and-forget page view insert. Skips admin/dev routes and when Supabase is not configured.
  */
@@ -38,7 +48,7 @@ export function usePageView() {
   const lastPathRef = useRef(null)
 
   useEffect(() => {
-    if (!supabase) return
+    if (!isSupabaseConfigured) return
     const path = location.pathname
     if (path.startsWith('/admin') || path.startsWith('/dev/')) return
     if (lastPathRef.current === path) return
@@ -47,18 +57,16 @@ export function usePageView() {
     const visitorId = getOrCreateVisitorId()
     const { deviceType, browser } = getDeviceInfo()
 
-    supabase
-      .from('page_views')
-      .insert({
+    insertView(
+      {
         visitor_id: visitorId,
         path,
         referrer: document.referrer || 'direct',
         device_type: deviceType,
         browser,
-      })
-      .then(({ error }) => {
-        if (error) console.warn('Analytics tracking failed:', error.message)
-      })
+      },
+      'Analytics tracking failed:',
+    )
   }, [location.pathname])
 }
 
@@ -67,16 +75,14 @@ export function usePageView() {
  * @param {string} projectId
  */
 export function trackProjectClick(projectId) {
-  if (!supabase || !projectId) return
+  if (!isSupabaseConfigured || !projectId) return
   const visitorId = getOrCreateVisitorId()
-  supabase
-    .from('page_views')
-    .insert({
+  insertView(
+    {
       visitor_id: visitorId,
       path: typeof window !== 'undefined' ? window.location.pathname : '/',
       project_clicked: projectId,
-    })
-    .then(({ error }) => {
-      if (error) console.warn('Project click tracking failed:', error.message)
-    })
+    },
+    'Project click tracking failed:',
+  )
 }
