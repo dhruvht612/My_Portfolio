@@ -125,7 +125,7 @@ export default function AdminBlog() {
       <ConfirmDialog
         open={!!deleteId}
         title="Delete post?"
-        message="This cannot be undone."
+        message="You can undo this for 10 seconds after deleting."
         confirmLabel="Delete"
         danger
         onClose={() => setDeleteId(null)}

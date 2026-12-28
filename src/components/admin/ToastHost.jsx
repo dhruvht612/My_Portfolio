@@ -1,8 +1,9 @@
 import { createPortal } from 'react-dom'
-import { useToast } from '../../hooks/useToast'
+import { useToast, useToastList } from '../../hooks/useToast'
 
 export default function ToastHost() {
-  const { toasts, dismiss } = useToast()
+  const { dismiss } = useToast()
+  const toasts = useToastList()
 
   if (typeof document === 'undefined') return null
 
@@ -19,6 +20,18 @@ export default function ToastHost() {
         >
           <div className="flex items-start justify-between gap-3">
             <p className="leading-snug">{t.message}</p>
+            {t.action ? (
+              <button
+                type="button"
+                onClick={() => {
+                  dismiss(t.id)
+                  t.action.onClick()
+                }}
+                className="shrink-0 rounded font-semibold underline underline-offset-2 focus:outline-none focus:ring-2 focus:ring-white/40"
+              >
+                {t.action.label}
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => dismiss(t.id)}

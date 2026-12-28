@@ -151,7 +151,7 @@ export default function AdminMessages() {
       <ConfirmDialog
         open={!!deleteId}
         title="Delete message?"
-        message="This cannot be undone."
+        message="You can undo this for 10 seconds after deleting."
         confirmLabel="Delete"
         danger
         onClose={() => setDeleteId(null)}

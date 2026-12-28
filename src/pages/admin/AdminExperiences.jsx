@@ -229,7 +229,7 @@ export default function AdminExperiences() {
       <ConfirmDialog
         open={!!confirmId}
         title="Delete experience"
-        message="This cannot be undone."
+        message="You can undo this for 10 seconds after deleting."
         confirmLabel="Delete"
         danger
         onClose={() => setConfirmId(null)}
