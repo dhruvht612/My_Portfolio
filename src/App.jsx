@@ -29,27 +29,10 @@ const StyleGuide = import.meta.env.DEV ? lazy(() => import('./pages/StyleGuide')
 
 const ProtectedRoute = lazy(() => import('./components/admin/ProtectedRoute'))
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'))
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'))
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
-const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'))
-const AdminExperiences = lazy(() => import('./pages/admin/AdminExperiences'))
-const AdminProjects = lazy(() => import('./pages/admin/AdminProjects'))
-const AdminSkills = lazy(() => import('./pages/admin/AdminSkills'))
-const AdminCertifications = lazy(() => import('./pages/admin/AdminCertifications'))
-const AdminBlog = lazy(() => import('./pages/admin/AdminBlog'))
-const AdminBlogEditor = lazy(() => import('./pages/admin/AdminBlogEditor'))
-const AdminMessages = lazy(() => import('./pages/admin/AdminMessages'))
-const AdminEducation = lazy(() => import('./pages/admin/AdminEducation'))
-const AdminAnalytics = lazy(() => import('./pages/admin/AdminAnalytics'))
-const AdminSystemHealth = lazy(() => import('./pages/admin/AdminSystemHealth'))
-const AdminCicd = lazy(() => import('./pages/admin/AdminCicd'))
-const AdminLogs = lazy(() => import('./pages/admin/AdminLogs'))
-const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'))
-const AdminNotifications = lazy(() => import('./pages/admin/AdminNotifications'))
-const AdminAccountProfile = lazy(() => import('./pages/admin/AdminAccountProfile'))
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 
-/** The old design's backdrop, kept for the routes still on it: particles + glass on 404 and the dev pages,
-    backdrop only in the authenticated admin. The city routes bring their own WebGL world. */
+/** The old design's backdrop, kept for the routes still on it: particles + glass on 404, the admin login and
+    the dev pages. The admin (src/admin) and the city bring their own backgrounds. */
 function AmbientLayers() {
   const { pathname } = useLocation()
   // Decorative layers mount after the browser is idle so first paint is content, not canvases.
@@ -64,14 +47,12 @@ function AmbientLayers() {
     return () => window.clearTimeout(id)
   }, [])
 
-  if (!ready || !/^\/(admin|404|dev|styleguide)(\/|$)/.test(pathname)) return null
-  const adminApp = pathname.startsWith('/admin') && !pathname.startsWith('/admin/login')
-  /* The admin console is dark-only (see .admin-scope in styles/tokens.css). The
+  if (!ready || !/^\/(admin\/login|404|dev|styleguide)(\/|$)/.test(pathname)) return null
+  /* The login page is dark-only (see .admin-scope in styles/tokens.css). The
      backdrop renders outside that subtree, so it has to opt in separately or a light
-     public theme would show a pale canvas behind the dark admin panels. */
-  const isAdminRoute = pathname.startsWith('/admin')
+     public theme would show a pale canvas behind the dark panel. */
   return (
-    <div className={`ambient-fade-in${isAdminRoute ? ' admin-scope' : ''}`}>
+    <div className={`ambient-fade-in${pathname.startsWith('/admin') ? ' admin-scope' : ''}`}>
       {/* Fixed canvas behind everything. This hardcoded #070b14 was why the theme
           toggle looked broken: every page sets background:transparent, so this layer
           — not <body> — is what the visitor actually sees, and it stayed near-black
@@ -79,13 +60,11 @@ function AmbientLayers() {
       <div className="ambient-backdrop" aria-hidden>
         <div className="ambient-backdrop-gradient" />
       </div>
-      {!adminApp ? (
-        <Suspense fallback={null}>
-          <ParticlesBackground />
-          <CursorGlow />
-          <div className="liquid-glass-overlay" aria-hidden="true" />
-        </Suspense>
-      ) : null}
+      <Suspense fallback={null}>
+        <ParticlesBackground />
+        <CursorGlow />
+        <div className="liquid-glass-overlay" aria-hidden="true" />
+      </Suspense>
     </div>
   )
 }
@@ -172,33 +151,7 @@ export default function App() {
                   <Route path="styleguide" element={<StyleGuide />} />
                 ) : null}
                 <Route path="admin/login" element={<AdminLogin />} />
-                <Route
-                  path="admin"
-                  element={
-                    <ProtectedRoute>
-                      <AdminLayout />
-                    </ProtectedRoute>
-                  }
-                >
-                  <Route index element={<AdminDashboard />} />
-                  <Route path="profile" element={<AdminProfile />} />
-                  <Route path="experiences" element={<AdminExperiences />} />
-                  <Route path="projects" element={<AdminProjects />} />
-                  <Route path="skills" element={<AdminSkills />} />
-                  <Route path="certifications" element={<AdminCertifications />} />
-                  <Route path="blog" element={<AdminBlog />} />
-                  <Route path="blog/new" element={<AdminBlogEditor />} />
-                  <Route path="blog/edit/:id" element={<AdminBlogEditor />} />
-                  <Route path="messages" element={<AdminMessages />} />
-                  <Route path="education" element={<AdminEducation />} />
-                  <Route path="analytics" element={<AdminAnalytics />} />
-                  <Route path="system-health" element={<AdminSystemHealth />} />
-                  <Route path="cicd" element={<AdminCicd />} />
-                  <Route path="logs" element={<AdminLogs />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                  <Route path="notifications" element={<AdminNotifications />} />
-                  <Route path="account" element={<AdminAccountProfile />} />
-                </Route>
+                <Route path="admin/*" element={<ProtectedRoute><AdminApp /></ProtectedRoute>} />
                 <Route path="404" element={<NotFoundPage />} />
                 <Route path="*" element={<Navigate to="/404" replace />} />
               </Routes>

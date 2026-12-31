@@ -1,0 +1,161 @@
+/* Themes other than the default. Tokens first; below them, only what tokens cannot express.
+   The nav bar and sidebar are permanent: a theme may change their colours and typeface, never
+   their size, position, shape or text size. So type sizes here are scoped to main and dialogs. */
+@font-face { font-family: 'Geist'; src: url('/fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/geist-mono-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+/* Midnight Executive: navy page, graphite cards, steel blue for anything you can act on.
+   Green is success, amber is unfinished, red is destructive or failed, cyan is technical. */
+:root[data-admin-theme='midnight'] {
+  --page: #0b0f16;
+  --side-surface: #101722;
+  --surface: #171e29;
+  --raised: #1d2633;
+  --raised-2: #252f3d;
+  --ink: #edf0f5;
+  --muted: #b0b8c5;
+  --secondary: #8792a2;
+  --line: #ffffff14;
+  --hairline: #ffffff10;
+  --hairline-strong: #ffffff20;
+  /* Edges of controls have to be visible, so they use the tertiary grey, not a hairline. */
+  --line-strong: #606d7d;
+  --control-line: #606d7d;
+  --accent: #7897c4;
+  --accent-hover: #8aa6cc;
+  --on-accent: #0b0f16;
+  --danger: #b56d72;
+  --danger-hover: #be8084;
+  --invalid: #b56d72;
+  --error-text: #ca979a;
+  --cyan: #72a5b2;
+  --todo: #b99a69;
+  --good: #7fa58d;
+  --data: #66758e;
+  --data-hover: #7897c4;
+  --data-past: #8792a2;
+  --track: #2b3544;
+  --cell: #7fa58d;
+  --cell-hover: #98b9a4;
+  --cell-near: #2c3d38;
+  --cell-near-line: #5f7f6d;
+  --r-panel: 12px;
+  --font: 'Geist', system-ui, sans-serif;
+  --display: 'Geist', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --float: 0 16px 40px rgb(0 0 0 / 0.42);
+  scrollbar-color: #2b3544 transparent;
+}
+
+/* Type */
+:root[data-admin-theme='midnight'] .admin :is(main, dialog) { font-size: 14px; }
+:root[data-admin-theme='midnight'] .admin h1 { font-size: 30px; letter-spacing: -0.025em; }
+:root[data-admin-theme='midnight'] .admin h2 { font-size: 15px; letter-spacing: -0.005em; }
+:root[data-admin-theme='midnight'] .admin main h3 { font-size: 13px; font-weight: 500; }
+:root[data-admin-theme='midnight'] .admin :is(dialog, .library) h2 { font-size: 18px; font-weight: 600; }
+:root[data-admin-theme='midnight'] .admin :is(main, dialog) :is(.btn, .seg button, .quick a, .quick button, .menu-panel a, .menu-panel button) { font-size: 13px; }
+:root[data-admin-theme='midnight'] .admin :is(.txt > span, .timeline a span, .metric-label, .metric-note, .widget-head p, .map-caption) { font-size: 13px; }
+:root[data-admin-theme='midnight'] .admin :is(main, dialog) :is(time, kbd, .points, .map-label span, .ov-count, .lines li > span:last-child, .bars li > span:last-of-type) { font-family: var(--mono); font-size: 11px; letter-spacing: 0; }
+:root[data-admin-theme='midnight'] .admin time { color: var(--secondary); }
+:root[data-admin-theme='midnight'] .admin :is(.metric strong, .figures dd, .ov-figure, .health strong) { font-size: 28px; letter-spacing: -0.02em; }
+:root[data-admin-theme='midnight'] .admin code { color: var(--cyan); }
+
+/* Surfaces */
+:root[data-admin-theme='midnight'] .panel, :root[data-admin-theme='midnight'] [data-backdrop] .panel { box-shadow: 0 0 0 1px var(--hairline); }
+:root[data-admin-theme='midnight'] :is(.menu-panel, .admin dialog) { border-color: var(--hairline-strong); background: var(--raised); }
+:root[data-admin-theme='midnight'] .menu-panel :is(a, button):is(:hover, :focus-visible), :root[data-admin-theme='midnight'] .mega-grid nav a[aria-current], :root[data-admin-theme='midnight'] .palette-item[aria-selected='true'] { background: var(--raised-2); }
+:root[data-admin-theme='midnight'] .mega-grid .mega-card, :root[data-admin-theme='midnight'] .mega-icon { background: var(--raised-2); }
+:root[data-admin-theme='midnight'] :is(.toast, .bulkbar, .tools, .chart-tip) { border-color: var(--hairline-strong); background: var(--raised-2); }
+:root[data-admin-theme='midnight'] .btn { border-color: var(--hairline-strong); }
+:root[data-admin-theme='midnight'] .btn.quiet { border-color: transparent; }
+
+/* Meaning */
+:root[data-admin-theme='midnight'] .meter i { background: var(--muted); }
+:root[data-admin-theme='midnight'] .points { color: var(--good); }
+
+/* Nav bar and sidebar: colours only */
+:root[data-admin-theme='midnight'] .glass-side .gn-sidebar-row a[data-selected='true'] svg { color: var(--accent); }
+@media (max-width: 800px) { :root[data-admin-theme='midnight'] .admin h1 { font-size: 26px; } }
+
+/* Paper and Carbon: black, white and grey, with 1px rings in place of shadows, tight light
+   headings and a pill for the main action. Blue is the only hue, for small highlights.
+   Control edges are darker than the hairline so fields and checkboxes stay visible. */
+:root[data-admin-theme='paper'] {
+  color-scheme: light;
+  --page: #fafafa;
+  --side-surface: #efefef;
+  --surface: #ffffff;
+  --raised: #f2f2f2;
+  --ink: #171717;
+  --muted: #4d4d4d;
+  --line: #e6e6e6;
+  --line-strong: #858585;
+  --control-line: #858585;
+  --accent: #171717;
+  --accent-hover: #383838;
+  --on-accent: #ffffff;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --invalid: #dc2626;
+  --error-text: #b91c1c;
+  --data: #505050;
+  --data-hover: #171717;
+  --data-past: #7d7d7d;
+  --track: #e6e6e6;
+  --cell-hover: #0059c2;
+  --cell-near: #cce3ff;
+  --glass-edge: #ffffff;
+  --glass-shade: rgb(0 0 0 / 0.4);
+  --shade: rgb(0 0 0 / 0.07);
+  --scrim: rgb(0 0 0 / 0.4);
+  --preview: none;
+  --float: 0 12px 32px rgb(0 0 0 / 0.1);
+  scrollbar-color: #b5b5b5 transparent;
+}
+:root[data-admin-theme='carbon'] {
+  --page: #171717;
+  --side-surface: #222222;
+  --surface: #171717;
+  --raised: #222222;
+  --ink: #fafafa;
+  --muted: #bababa;
+  --line: #323232;
+  --line-strong: #7d7d7d;
+  --control-line: #7d7d7d;
+  --accent: #ffffff;
+  --accent-hover: #dedede;
+  --on-accent: #000000;
+  --danger: #dc2626;
+  --danger-hover: #b91c1c;
+  --invalid: #dc2626;
+  --error-text: #f58a8a;
+  --data: #9f9f9f;
+  --data-hover: #ffffff;
+  --data-past: #7d7d7d;
+  --track: #3a3a3a;
+  --cell-hover: #3d93f7;
+  --cell-near: #0d2c52;
+  scrollbar-color: #505050 transparent;
+}
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) {
+  --on-danger: #ffffff;
+  --note: #0070f3;
+  --cell: #0070f3;
+  --cell-near-line: #0070f3;
+  --r-panel: 6px;
+  --r-control: 6px;
+  --font: 'Geist', system-ui, sans-serif;
+  --display: 'Geist', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+}
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .admin :is(main, dialog) { font-size: 14px; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .admin h1 { font-size: 32px; font-weight: 400; line-height: 1.1; letter-spacing: -0.05em; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .admin h2 { font-size: 16px; letter-spacing: -0.02em; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .admin :is(.metric strong, .figures dd, .traffic dd, .small-figures dd, .ov-figure, .health strong) { font-weight: 400; letter-spacing: -0.05em; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .traffic dd small { letter-spacing: 0; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .panel, :root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) [data-backdrop] .panel { box-shadow: 0 0 0 1px var(--line); }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .btn:not(.primary, .quiet) { background: var(--surface); }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .btn:not(.primary):hover:not(:disabled) { background: var(--raised); }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .btn.primary { padding: 0 16px; border-radius: 9999px; }
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) .cards :is(img, .no-image) { border-radius: 6px; }
+:root[data-admin-theme='paper'] .gn-sidebar-surface { outline: 1px solid var(--line); outline-offset: -1px; }

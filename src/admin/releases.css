@@ -1,0 +1,108 @@
+/* CI/CD. Shares its neutral greys and headings with System Health (observatory.css). */
+:where(.admin) .rl { grid-template-columns: minmax(0, 1fr); }
+:where(.admin) .rl-note { color: var(--muted); font-size: 13px; }
+:where(.admin) .rl [aria-disabled='true'] { cursor: progress; }
+:where(.admin) .rl .turning { animation: so-turn 0.9s linear infinite; }
+:where(.admin) .rl-wait { height: 480px; }
+.admin .rl a { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.admin .rl a:hover { text-decoration-color: var(--ink); }
+.admin .rl a svg { width: 13px; height: 13px; }
+:where(.admin) .rl-error { padding-left: 14px; border-left: 2px solid var(--ink); }
+
+:where(.admin) .rl-live > p:first-child { color: var(--muted); }
+.admin .rl .rl-live h2 { max-width: 24ch; margin: 6px 0 14px !important; font: 400 clamp(28px, 4.6cqi, 50px)/1.08 var(--display) !important; letter-spacing: -0.035em !important; text-wrap: balance; overflow-wrap: anywhere; }
+
+/* Timetable */
+:where(.admin) .rl-chart { position: relative; }
+.admin .rl-chart > svg { display: block; width: 100%; height: 100%; fill: none; overflow: visible; }
+:where(.admin) .rl-chart text { fill: var(--muted); font: 400 12px var(--font); font-variant-numeric: tabular-nums; }
+:where(.admin) .rl-chart .station { fill: var(--ink); font-size: 13px; }
+:where(.admin) .rl-chart .tick { stroke: var(--line); stroke-dasharray: 1 5; }
+:where(.admin) .rl-chart .rail { stroke: var(--line); }
+:where(.admin) .rl-chart .rail.live { stroke: var(--line-strong); }
+:where(.admin) .run path { stroke: var(--line-strong); stroke-width: 1; opacity: 0.6; stroke-linejoin: round; transition: opacity 0.2s; }
+:where(.admin) .run circle { fill: var(--line-strong); }
+:where(.admin) .run[data-on] path { stroke: var(--ink); opacity: 1; }
+:where(.admin) .run[data-selected] > :not(.hit) { opacity: 0; }
+:where(.admin) .run .hit { stroke: transparent !important; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
+:where(.admin) .trip { pointer-events: none; }
+:where(.admin) .trip .line { stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; stroke-dasharray: 1; animation: rl-draw 0.9s cubic-bezier(0.3, 0, 0.2, 1) both; }
+:where(.admin) .trip[data-replay] .line { animation: none; }
+@keyframes rl-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+:where(.admin) .trip circle { fill: var(--page); stroke: var(--ink); stroke-width: 2; }
+:where(.admin) .trip .ship { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+:where(.admin) .trip .arrived, :where(.admin) .trip .train { fill: var(--ink); }
+:where(.admin) .trip .broken { stroke: var(--ink); stroke-width: 2.5; }
+:where(.admin) .trip .cursor { stroke: var(--line-strong); }
+:where(.admin) .trip .moving { animation: so-breathe 0.8s ease-in-out infinite alternate; }
+:where(.admin) .rl-clock { position: absolute; top: 46px; right: 24px; display: flex; gap: 12px; max-width: min(360px, 62%); padding: 7px 12px !important; border: 1px solid var(--line-strong); background: var(--page); color: var(--muted); font-size: 13px; pointer-events: none; }
+:where(.admin) .rl-clock b { flex: none; color: var(--ink); font-weight: 500; font-variant-numeric: tabular-nums; }
+:where(.admin) .rl-clock span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* The selected run */
+:where(.admin) .rl-trip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 48px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+:where(.admin) .rl-trip-head > p:first-child { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px !important; }
+:where(.admin) .rl-flap > span:last-child { display: inline-flex; gap: 2px; perspective: 300px; }
+:where(.admin) .rl-flap i { min-width: 15px; padding: 4px 3px; background: linear-gradient(var(--raised) 49%, var(--page) 49%, var(--page) 51%, var(--raised) 51%); font: 500 16px/1.2 var(--font); font-variant-numeric: tabular-nums; text-align: center; transform-origin: 50% 50%; animation: rl-flap 0.34s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--i) * 28ms) both; }
+@keyframes rl-flap { from { transform: rotateX(-90deg); } to { transform: none; } }
+.admin .rl-trip h3 { margin-bottom: 8px; font: 500 17px/1.4 var(--font); overflow-wrap: anywhere; }
+:where(.admin) .rl-trip .rl-note { overflow-wrap: anywhere; }
+.admin .rl-trip .rl-note .so-mark { display: inline-block; margin-right: 8px; vertical-align: -1px; }
+:where(.admin) .rl-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px !important; font-size: 13px; }
+:where(.admin) .rl-trip li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 104px 92px; align-items: center; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+:where(.admin) .rl-trip li strong { font-weight: 500; font-size: 14px; }
+.admin .rl-trip code { display: block; padding: 0; background: none; color: var(--muted); font-size: 12px; }
+:where(.admin) .rl-trip li[data-result='none'] strong, :where(.admin) .rl-trip li[data-result='none'] .rl-took { color: var(--muted); font-weight: 400; }
+:where(.admin) .rl-trip li[data-result='failed'] .rl-took { font-weight: 600; }
+:where(.admin) .rl-gauge { position: relative; height: 12px; }
+:where(.admin) .rl-gauge i { position: absolute; top: 4px; left: 0; height: 4px; background: var(--ink); transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+:where(.admin) .rl-gauge b { position: absolute; top: 0; width: 1px; height: 12px; background: var(--line-strong); }
+:where(.admin) .rl-took { text-align: right; }
+:where(.admin) .rl-usual { color: var(--muted); }
+
+:where(.admin) .rl-signal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 10px 48px; padding: 26px 0; border-block: 1px solid var(--line-strong); font-size: 14px; line-height: 1.55; }
+:where(.admin) .rl-signal > :is(p, a) { grid-column: 2; justify-self: start; max-width: 62ch; }
+:where(.admin) .rl-signal > h2 { grid-row: 1 / span 2; max-width: 22ch; }
+
+/* Departures */
+:where(.admin) .rl-board { border-top: 1px solid var(--line-strong); }
+.admin .rl-board button { display: grid; grid-template-columns: 104px minmax(0, 1fr) 96px 32px 88px 138px; align-items: center; gap: 18px; width: 100%; padding: 13px 8px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; font-size: 13px; font-variant-numeric: tabular-nums; }
+.admin .rl-board button:hover { background: var(--surface); }
+.admin .rl-board button[aria-pressed='true'] { background: var(--raised); box-shadow: inset 2px 0 var(--ink); }
+.admin .rl-board button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+:where(.admin) .rl-board :is(time, .rl-to, .rl-num) { color: var(--muted) !important; }
+:where(.admin) .rl-change { display: grid; gap: 1px; }
+:where(.admin) .rl-change > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.admin) .rl-change strong { font-size: 14px; font-weight: 500; }
+:where(.admin) .rl-change span { color: var(--muted); }
+:where(.admin) .rl-num, :where(.admin) .rl-secs { text-align: right; }
+:where(.admin) .rl-state { display: inline-flex; align-items: center; gap: 8px; }
+
+:where(.admin) .rl-also > p { margin-top: 24px !important; }
+:where(.admin) .rl-also dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px 28px; }
+:where(.admin) .rl-also dt { color: var(--muted); font-size: 13px; }
+:where(.admin) .rl-also dt + dd { margin: 3px 0 5px !important; font-size: 19px; letter-spacing: -0.02em; }
+:where(.admin) .rl-also dd:last-child { color: var(--muted); font-size: 13px; }
+
+@container so (max-width: 860px) {
+  :where(.admin) .rl-trip, :where(.admin) .rl-signal { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  :where(.admin) .rl-signal > :is(p, a, h2) { grid-area: auto; }
+  .admin .rl-board button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+  :where(.admin) .rl-board time { grid-area: 1 / 2; text-align: right; }
+  :where(.admin) .rl-change { grid-area: 1 / 1; }
+  :where(.admin) .rl-state { grid-area: 2 / 1; }
+  :where(.admin) .rl-secs { grid-area: 2 / 2; }
+  :where(.admin) .rl-board :is(.rl-to, .rl-num) { display: none; }
+}
+@container so (max-width: 520px) {
+  .admin .rl .seg { display: flex; width: 100%; }
+  .admin .rl .seg button { flex: 1 1 auto; padding-inline: 6px; }
+  :where(.admin) .rl-trip li { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; }
+  :where(.admin) .rl-gauge { display: none; }
+  :where(.admin) .rl-trip li > span:nth-child(2) { display: none; }
+  :where(.admin) .rl-usual { grid-column: 2; text-align: right; }
+  :where(.admin) .rl-trip li > span:first-child { grid-row: 1 / span 2; }
+}
+@media (pointer: coarse) { .admin .rl :is(.btn, .seg button) { min-height: 44px; } .admin .rl-links a { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { :where(.admin) .rl :is(.line, .moving, .turning, .rl-flap i) { animation: none !important; } }
+.admin[data-motion='reduced'] .rl :is(.line, .moving, .turning, .rl-flap i) { animation: none; }

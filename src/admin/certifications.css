@@ -1,0 +1,144 @@
+/* Certifications: ink and paper only, in every theme. The certificates are the only colour,
+   and they rest in greyscale until you look at one. */
+:where(.admin) .ct, .admin .ct-view {
+  --accent: var(--ink); --accent-hover: color-mix(in srgb, var(--ink) 84%, var(--page)); --on-accent: var(--page);
+  --danger: var(--ink); --danger-hover: var(--accent-hover); --on-danger: var(--page); --good: var(--ink); --cyan: var(--ink);
+}
+:where(.admin) .ct { container: ct / inline-size; }
+.admin .ct .page-head { margin-bottom: 28px; }
+:where(.admin) .ct-top { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-bottom: 20px; }
+:where(.admin) .ct .xp-overview { flex: 1 1 auto; flex-wrap: wrap; margin: 0; }
+:where(.admin) .ct-top .seg button { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.admin .ct-top .seg svg { width: 14px; height: 14px; }
+:where(.admin) .ct .xp-tools { margin-bottom: 20px; }
+:where(.admin) .ct-file { position: relative; cursor: pointer; }
+:where(.admin) .ct-file:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* The frame: A4 on its side, the shape most certificates have. */
+:where(.admin) .ct-thumb { position: relative; display: grid; place-content: center; justify-items: center; gap: 12px; aspect-ratio: 1.414; overflow: hidden; border-radius: 6px; background: var(--raised); color: var(--muted); font-size: 13px; text-align: center; }
+:where(.admin) .ct-thumb::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; }
+:where(.admin) .ct-thumb[data-empty] { background: var(--surface); }
+:where(.admin) .ct-thumb[data-busy] img { opacity: 0.25; }
+:where(.admin) .ct-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; filter: grayscale(1) contrast(1.03); transition: filter 0.35s, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+:where(.admin) .ct-thumb > span { position: relative; display: grid; justify-items: center; gap: 8px; }
+.admin .ct-thumb > span svg { width: 20px; height: 20px; }
+
+/* Grid: two wide, then three, repeating. */
+:where(.admin) .ct-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 44px 28px; }
+:where(.admin) .ct-grid > li { grid-column: span 2; }
+:where(.admin) .ct-grid > li:is(:nth-child(5n + 1), :nth-child(5n + 2)) { grid-column: span 3; }
+:where(.admin) .ct-card { position: relative; min-width: 0; }
+:where(.admin) .ct-card .ct-thumb { box-shadow: 0 1px 2px var(--shade); transition: box-shadow 0.3s, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+:where(.admin) .ct-card .ct-thumb .ct-file { z-index: 2; }
+:where(.admin) .ct-card[data-over] .ct-thumb { outline: 2px dashed var(--ink); outline-offset: 4px; }
+:where(.admin) .ct-card:is(:hover, :focus-within) .ct-thumb::after { box-shadow: inset 0 0 0 1px var(--line-strong); }
+:where(.admin) .ct-card:is(:hover, :focus-within) .ct-thumb img { filter: none; }
+:where(.admin) .ct-caption { padding-top: 16px; }
+.admin .ct-caption :is(h2, h3) { font: 500 17px/1.35 var(--display); letter-spacing: -0.012em; text-wrap: balance; }
+.admin .ct-caption :is(h2, h3) button { display: inline; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-align: left; text-wrap: inherit; }
+/* The title is the button; this stretches it over the card. */
+:where(.admin) .ct-caption :is(h2, h3) button::after { content: ''; position: absolute; inset: -8px; z-index: 1; border-radius: 12px; }
+.admin .ct-caption :is(h2, h3) button:focus-visible { outline: none; }
+:where(.admin) .ct-caption :is(h2, h3) button:focus-visible::after { outline: 2px solid var(--ink); }
+.admin .ct-star { width: 13px; height: 13px; margin-left: 7px; fill: currentColor; vertical-align: -1px; }
+:where(.admin) .ct-caption p { margin-top: 4px !important; color: var(--muted); }
+:where(.admin) .ct-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+:where(.admin) .ct-status { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
+:where(.admin) .ct-meta > span + .ct-status { margin-left: auto; }
+.admin .ct-status svg { width: 13px; height: 13px; }
+@media (hover: hover) {
+  :where(.admin) .ct-grid .ct-card:hover .ct-thumb { transform: translateY(-3px); box-shadow: 0 18px 36px -14px var(--shade); }
+  :where(.admin) .ct-grid .ct-card:hover .ct-thumb img { transform: scale(1.02); }
+}
+
+/* List */
+:where(.admin) .ct-list { border-top: 1px solid var(--line); }
+:where(.admin) .ct-list > li { display: grid; grid-template-columns: 32px 148px minmax(0, 1fr); align-items: center; gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+:where(.admin) .ct-list .xp-pick { position: relative; z-index: 2; }
+:where(.admin) .ct-list .ct-caption, :where(.admin) .ct-timeline .ct-caption { padding: 0; }
+:where(.admin) .ct-list .ct-caption { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 2px 24px; align-items: center; }
+:where(.admin) .ct-list .ct-caption p { grid-column: 1; }
+:where(.admin) .ct-list .ct-meta { grid-area: 1 / 2 / 3; margin: 0; padding: 0; border: 0; }
+:where(.admin) .ct-list .ct-caption button::after { inset: 0 -8px; border-radius: 6px; }
+:where(.admin) :is(.ct-list, .ct-timeline) .ct-thumb > span { display: none; }
+
+/* Timeline */
+:where(.admin) .ct-timeline > li { display: grid; grid-template-columns: 180px minmax(0, 1fr); }
+.admin .ct-timeline > li > h2 { position: sticky; top: 96px; align-self: start; padding-bottom: 32px; font-size: 20px; }
+:where(.admin) .ct-timeline h2 small { display: block; margin-top: 4px; color: var(--muted); font: 400 13px/1.4 var(--font); letter-spacing: 0; }
+:where(.admin) .ct-timeline > li > ul { display: grid; gap: 28px; padding: 0 0 48px 32px; border-left: 1px solid var(--line-strong); }
+:where(.admin) .ct-timeline .ct-card { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: center; gap: 24px; }
+:where(.admin) .ct-timeline .ct-card::before { content: ''; position: absolute; left: -36px; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px var(--page); }
+:where(.admin) .ct-timeline .ct-meta { justify-content: flex-start; margin-top: 8px; padding: 0; border: 0; }
+:where(.admin) .ct-timeline .ct-meta > span + .ct-status { margin-left: 0; }
+
+/* Details */
+.admin dialog.ct-view { width: min(1320px, calc(100vw - 48px)); height: min(860px, calc(100dvh - 48px)); max-width: none; max-height: none; border-radius: 16px; overflow: hidden; animation: pop 0.2s ease-out; }
+:where(.admin) .ct-layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; height: 100%; }
+:where(.admin) .ct-stage { position: relative; display: grid; min-width: 0; min-height: 0; overflow: hidden; background: var(--page); }
+:where(.admin) .ct-stage > .ct-thumb { aspect-ratio: auto; border-radius: 0; background: none; }
+:where(.admin) .ct-stage > .ct-thumb::after { content: none; }
+:where(.admin) .ct-stage iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+:where(.admin) .ct-stage .ct-note { place-self: center; max-width: 40ch; padding: 24px; color: var(--muted); text-align: center; }
+:where(.admin) .ct-pane { overflow: auto; cursor: zoom-in; scrollbar-width: thin; }
+:where(.admin) .ct-pane:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+:where(.admin) .ct-pane[data-zoomed] { cursor: grab; }
+:where(.admin) .ct-pane[data-zoomed]:active { cursor: grabbing; }
+:where(.admin) .ct-pane img { display: block; width: 100%; height: 100%; padding: 32px 32px 72px; object-fit: contain; user-select: none; }
+:where(.admin) .ct-bar { position: absolute; left: 50%; bottom: 14px; display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 6px 20px var(--shade); transform: translateX(-50%); }
+:where(.admin) .ct-stage:has(iframe) { padding-bottom: 64px; }
+:where(.admin) .ct-zoom { display: flex; align-items: center; }
+:where(.admin) .ct-zoom output { min-width: 46px; font-size: 13px; font-variant-numeric: tabular-nums; text-align: center; }
+:where(.admin) .ct-bar [aria-disabled='true'] { opacity: 0.4; }
+:where(.admin) .ct-info { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--line); }
+:where(.admin) .ct-info > header { display: flex; align-items: center; gap: 4px; padding: 12px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+:where(.admin) .ct-info > header span { margin-left: 8px; }
+:where(.admin) .ct-text { flex: 1; overflow: auto; padding: 12px 28px 28px; overflow-wrap: anywhere; }
+:where(.admin) .ct-text:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; }
+.admin .ct-view .ct-text h2 { font-size: 24px; font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
+:where(.admin) .ct-text dl { margin: 22px 0 0 !important; border-top: 1px solid var(--line); }
+:where(.admin) .ct-text dl > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+:where(.admin) .ct-text dt { color: var(--muted); }
+.admin .ct-text code { color: var(--ink); font: 400 12.5px/1.5 var(--mono); }
+.admin .ct-text h3 { margin: 24px 0 8px; font: 500 14px/1.4 var(--font); }
+:where(.admin) .ct-text p { color: var(--muted); }
+:where(.admin) .ct-text p + p { margin-top: 8px !important; }
+:where(.admin) .ct-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+:where(.admin) .ct-tags li { padding: 3px 10px; border: 1px solid var(--line-strong); border-radius: 99px; font-size: 13px; }
+:where(.admin) .ct-info > footer { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 28px 20px; border-top: 1px solid var(--line); }
+
+:where(.admin) .ct-field .ct-thumb { max-width: 340px; }
+:where(.admin) .ct-field .actions { flex-wrap: wrap; margin-top: 10px; }
+
+@container ct (max-width: 860px) {
+  :where(.admin) .ct-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 22px; }
+  :where(.admin) .ct-grid > li, :where(.admin) .ct-grid > li:is(:nth-child(5n + 1), :nth-child(5n + 2)) { grid-column: auto; }
+  :where(.admin) .ct-list .ct-caption { grid-template-columns: minmax(0, 1fr); }
+  :where(.admin) .ct-list .ct-meta { grid-area: auto; justify-content: flex-start; margin-top: 6px; }
+  :where(.admin) .ct-list .ct-meta > span + .ct-status { margin-left: 0; }
+  :where(.admin) .ct-timeline > li { grid-template-columns: 130px minmax(0, 1fr); }
+}
+@container ct (max-width: 560px) {
+  :where(.admin) .ct-grid { grid-template-columns: minmax(0, 1fr); }
+  :where(.admin) .ct-list > li { grid-template-columns: 24px 96px minmax(0, 1fr); gap: 12px; }
+  :where(.admin) .ct-timeline > li { display: block; }
+  .admin .ct-timeline > li > h2 { position: static; padding-bottom: 16px; }
+  :where(.admin) .ct-timeline > li > ul { margin-left: 4px; padding-left: 20px; }
+  :where(.admin) .ct-timeline .ct-card { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+  :where(.admin) .ct-timeline .ct-card::before { left: -24px; }
+  :where(.admin) :is(.ct-list, .ct-timeline) .ct-thumb .ct-file { width: 40px; min-height: 40px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  :where(.admin) .ct-top .seg { width: 100%; }
+  :where(.admin) .ct-top .seg button { flex: 1; min-height: 40px; }
+}
+@media (max-width: 900px) {
+  .admin dialog.ct-view { width: 100vw; height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  :where(.admin) .ct-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(260px, 46dvh) minmax(0, 1fr); }
+  :where(.admin) .ct-info { border: 0; border-top: 1px solid var(--line); }
+  :where(.admin) .ct-pane img { padding: 16px 16px 68px; }
+  :where(.admin) .ct-text { padding: 4px 20px 20px; }
+  :where(.admin) .ct-info > footer { padding: 12px 20px max(14px, env(safe-area-inset-bottom)); }
+  .admin .ct-view :is(.icon-btn, .btn) { min-width: 44px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { :where(.admin) .ct-grid .ct-card:hover :is(.ct-thumb, img) { transform: none; } }
+.admin[data-motion='reduced'] .ct-grid .ct-card:hover :is(.ct-thumb, img) { transform: none; }
+@container ct (max-width: 560px) { .admin .ct.xp .xp-tools > select { flex: 1 1 calc(50% - 4px); width: calc(50% - 4px); min-width: 0; } }
