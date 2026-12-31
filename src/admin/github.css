@@ -1,0 +1,45 @@
+/* GitHub page. The chart (ContributionSkyline.tsx) is written with Tailwind; see tailwind.config.js. */
+
+/* The chart reads these names. */
+:where(.admin) .skyline { --color-background: var(--surface); --color-foreground: var(--ink); --color-border: var(--line); --color-muted-foreground: var(--muted); }
+/* What Tailwind's reset would have given it. */
+:where(.admin) .skyline :is(section, div) { border: 0 solid; }
+:where(.admin) .skyline div:has(> canvas:focus-visible) { outline-style: solid; }
+:where(.admin) .skyline section { box-shadow: 0 0 0 1px var(--line); }
+/* Legend squares are small, so each gets a taller, wider area to press. */
+:where(.admin) .skyline button[aria-label^='Highlight'] { position: relative; }
+:where(.admin) .skyline button[aria-label^='Highlight']::after { content: ''; position: absolute; inset: -9px -3px; }
+
+:where(.admin) .gh-note { color: var(--muted); font-size: 13.5px; }
+:where(.admin) .figures.gh-figures { margin-bottom: 0 !important; }
+.admin .gh-search { max-width: 340px; margin-bottom: 10px; }
+:where(.admin) .gh-repos li, :where(.admin) .gh-activity li { display: flex; align-items: center; gap: 16px; min-height: 58px; padding: 8px 0; }
+:where(.admin) .gh-repos li + li, :where(.admin) .gh-activity li + li { border-top: 1px solid var(--line); }
+:where(.admin) .gh-repos + .btn { margin-top: 12px; }
+:where(.admin) :is(.gh-repos, .gh-activity) .txt { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+:where(.admin) :is(.gh-repos, .gh-activity) a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+:where(.admin) :is(.gh-repos, .gh-activity) .txt :is(strong, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where(.admin) .gh-meta { display: flex; justify-content: flex-end; gap: 16px; color: var(--muted); font-size: 13px; }
+:where(.admin) .gh-meta time, :where(.admin) .gh-activity time { flex: none; }
+:where(.admin) .gh-repos .btn { flex: none; min-width: 132px; }
+@media (max-width: 700px) {
+  :where(.admin) .gh-repos li { flex-wrap: wrap; gap: 6px 12px; padding: 12px 0; }
+  :where(.admin) .gh-repos .txt { flex-basis: 100%; }
+  :where(.admin) .gh-meta { flex: 1; justify-content: flex-start; }
+}
+
+:where(.admin) .api-health { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px 24px; }
+:where(.admin) .api-health li { display: grid; gap: 3px; align-content: start; min-width: 0; padding-left: 14px; border-left: 2px solid var(--line-strong); }
+:where(.admin) .api-health li[data-state='ok'] { border-color: var(--good); }
+:where(.admin) .api-health li[data-state='warn'] { border-color: var(--todo); }
+:where(.admin) .api-health li[data-state='down'] { border-color: var(--danger); }
+:where(.admin) .api-health strong { font-weight: 500; }
+:where(.admin) .api-state { display: flex; align-items: center; gap: 7px; }
+:where(.admin) [data-state='ok'] .api-state svg { color: var(--good); }
+:where(.admin) [data-state='warn'] .api-state svg { color: var(--todo); }
+:where(.admin) [data-state='down'] .api-state svg { color: var(--danger); }
+:where(.admin) .api-note { color: var(--muted); font-size: 13px; }
+:where(.admin) .api-ms { margin-right: 10px; font-variant-numeric: tabular-nums; }
+
+/* On a phone the unit goes under its number, so neighbouring figures never touch. */
+@media (max-width: 480px) { :where(.admin) .skyline .flex.items-baseline { flex-wrap: wrap; } :where(.admin) .skyline .flex.items-baseline > :last-child { flex-basis: 100%; } }

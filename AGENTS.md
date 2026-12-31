@@ -40,7 +40,8 @@ CI order: `lint:ci → test:run → build → size`. All must pass.
 src/
 ├── main.jsx              # Entry — imports styles in order: fonts → tokens → base → index.css → interactions
 ├── App.jsx               # Router, providers, lazy-loaded pages
-├── components/           # Public components + admin primitives + ui kit
+├── admin/                # The admin console: pages, store, themes, CSS (one lazy chunk, AdminApp.jsx)
+├── components/           # Public components + ui kit (components/admin is the previous admin, see below)
 │   └── futuristic/       # The public site: WebGL city (CityLayout, engine/kageCity.js, sections)
 ├── pages/                # Route pages (public + admin/)
 ├── hooks/                # Auth, CRUD, Supabase queries, analytics
@@ -63,7 +64,7 @@ supabase/
 
 `PortfolioContext` is the central data provider. It tries Supabase first; falls back to `src/data/*` when env vars are missing or the fetch fails. The `__source` field on context tells you which path was taken (`'supabase'` | `'fallback'` | `'pending'`).
 
-Admin pages use `useAdminCrud` hook for generic table + insert/update/delete patterns against Supabase tables.
+Admin pages read and write through `src/admin/store.js`. `rows.js` maps table rows to page fields; a save sends only the changed columns and is refused when the row changed elsewhere since it was opened.
 
 ### CSS load order matters
 
@@ -73,9 +74,11 @@ Admin pages use `useAdminCrud` hook for generic table + insert/update/delete pat
 
 - Admin routes (`/admin/*`) are gated in `src/App.jsx` via `useAuth()`: a session is not enough, the user must also pass `is_admin()` (Supabase RPC backed by `public.admin_users`). RLS enforces the same allowlist server-side; the UI check is convenience only.
 - The admin console is not linked from the public site and `/admin` is disallowed in `robots.txt`.
-- Admin is dark-only (`.admin-scope` class forces dark palette regardless of public theme).
-- Reusable admin primitives live in `src/components/admin/`: `AdminForm`, `AdminFormWizard`, `DataTable`, `MarkdownEditor`, `ImageUploader`, `TagInput`, `ConfirmDialog`, etc.
-- Zod schemas in `src/schemas/` mirror admin forms. Update schema + form together.
+- `src/admin/` is the console; `AdminApp.jsx` holds its routes. Every selector in its CSS starts with `:where(.admin)`, and class names must not clash with public ones (the public `.glass` once leaked in).
+- Themes (`themes.css`, `themes.js`) are set with `data-admin-theme` on `<html>` while the admin is open. They change colours and type only; the nav bar and sidebar layout stay the same.
+- The login page is dark-only (`.admin-scope`).
+- `/api/pipeline` feeds the CI/CD page, `/api/github` the GitHub page and `/api/health` part of System health. `npm run dev` serves all three.
+- The previous admin (`src/pages/admin/*` except `AdminLogin`, and `src/components/admin/*` except `ProtectedRoute` and `SupabaseConfigureHint`) is no longer routed. Don't build on it. Its Zod schemas are in `src/schemas/`.
 
 ## Bundle budget
 

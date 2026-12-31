@@ -1,6 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
+  /* The admin (src/admin) has its own CSS. Scanning it would only add unused classes to the public
+     stylesheet. The contribution chart is the one part of it written with Tailwind. */
+  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}", "!./src/admin/**/*.{js,jsx}", "!./src/admin/GlassSidebar.tsx"],
   darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
