@@ -20,22 +20,24 @@ export default defineConfig(({ mode }) => {
     }
   }
 
-  /* `npm run dev` serves the Vercel function at /api/github too, so the GitHub
-     section works locally. Only the GITHUB_* values reach the handler. */
-  const githubApi = {
-    name: 'dev-api-github',
+  /* `npm run dev` serves the Vercel functions too, so the GitHub, health and CI/CD
+     pages work locally. Only the values below reach the handlers. */
+  const devApi = {
+    name: 'dev-api',
     configureServer(server) {
-      for (const k of ['GITHUB_TOKEN', 'GITHUB_USERNAME']) if (env[k]) process.env[k] = env[k]
-      server.middlewares.use('/api/github', async (req, res) => {
-        const { default: handler } = await server.ssrLoadModule('/api/github.js')
-        req.url = `/api/github${req.url}`
-        handler(req, res)
-      })
+      for (const k of ['GITHUB_TOKEN', 'GITHUB_USERNAME', 'VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY', 'VITE_SUPABASE_PUBLISHABLE_KEY']) if (env[k]) process.env[k] = env[k]
+      for (const name of ['github', 'health', 'pipeline']) {
+        server.middlewares.use(`/api/${name}`, async (req, res) => {
+          const { default: handler } = await server.ssrLoadModule(`/api/${name}.js`)
+          req.url = `/api/${name}${req.url}`
+          handler(req, res)
+        })
+      }
     },
   }
 
   return {
-    plugins: [react(), githubApi],
+    plugins: [react(), devApi],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
@@ -58,7 +60,7 @@ export default defineConfig(({ mode }) => {
             }
             if (id.includes('react-hook-form') || id.includes('@hookform/resolvers') || id.includes('/zod/')) return 'forms'
             if (id.includes('react-router')) return 'router'
-            if (id.includes('react-dom') || id.includes('/react/')) return 'react-core'
+            if (id.includes('react-dom') || id.includes('node_modules/react/')) return 'react-core'
           },
         },
       },
