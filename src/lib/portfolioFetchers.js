@@ -219,6 +219,7 @@ function mapProjects(rows) {
         live: row.live_url != null && row.live_url !== '' ? String(row.live_url) : '#',
         code: row.code_url != null && row.code_url !== '' ? String(row.code_url) : '#',
       },
+      ...(row.image_url ? { image: String(row.image_url) } : {}),
       ...(row.is_disabled ? { disabled: true } : {}),
       ...(row.is_featured ? { featured: true } : {}),
     }

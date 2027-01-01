@@ -16,7 +16,7 @@ const SUBSYSTEMS = [
 ]
 const SPARE_VIEWS = ['health', 'builders', 'grid', 'network']
 
-/* Real screenshots of each project, matched by title like SUBSYSTEMS above.
+/* Screenshots for projects without an uploaded picture, matched by title like SUBSYSTEMS above.
    Files: public/images/projects/<file>.webp plus a 480px-wide <file>-480.webp. */
 const SCREENSHOTS = [
   { match: /wisely/i, file: 'wisely', alt: 'Wisely dashboard with spending goals and recent transactions, using sample data' },
@@ -29,8 +29,10 @@ const SCREENSHOTS = [
   { match: /connectly/i, file: 'connectly', alt: 'Connectly landing page with a preview of its chat and presence panels' },
 ]
 
-/** `<img>` props for a project's screenshot, or null when there isn't one. */
+/** `<img>` props for a project's picture, or null when there isn't one. One uploaded in the admin wins.
+    ponytail: uploads are served at full size; resize them on upload if the page gets heavy. */
 export function screenshotFor(project) {
+  if (isRealLink(project?.image)) return { src: project.image, alt: `${splitTitle(project.title).name} screenshot` }
   const shot = SCREENSHOTS.find((s) => s.match.test(project?.title ?? ''))
   if (!shot) return null
   const base = `/images/projects/${shot.file}`
