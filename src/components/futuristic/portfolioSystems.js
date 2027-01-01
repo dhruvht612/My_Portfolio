@@ -88,6 +88,7 @@ export function experienceLog(orgs = []) {
         org: o.org,
         orgSub: o.orgSub,
         title: r.title,
+        logo: isRealLink(r.logo) ? r.logo : null,
         location: r.location,
         workMode: r.workMode,
         description: r.description,

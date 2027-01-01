@@ -127,6 +127,7 @@ function groupExperiencesByOrg(rows) {
     const role = {
       title: String(row.role_title ?? ''),
       dateRange: String(row.date_range ?? ''),
+      ...(row.logo_url ? { logo: String(row.logo_url) } : {}),
       ...(row.location ? { location: String(row.location) } : {}),
       ...(row.work_mode ? { workMode: String(row.work_mode) } : {}),
       ...(row.description ? { description: String(row.description) } : {}),

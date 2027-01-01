@@ -29,10 +29,11 @@ async function readLogo(file) {
 
 /** The entry visitors get, built by the public site's own code and laid out like FuturisticExperience.jsx. */
 function SitePreview({ x }) {
-  const [e] = experienceLog([{ org: x.org, orgSub: x.sub, roles: [{ title: x.title, dateRange: x.dates, location: x.location, workMode: x.mode, description: x.description, bullets: x.bullets }] }])
+  const [e] = experienceLog([{ org: x.org, orgSub: x.sub, roles: [{ title: x.title, dateRange: x.dates, location: x.location, workMode: x.mode, logo: x.logo, description: x.description, bullets: x.bullets }] }])
   return (
     <div className="xp-site">
       <span className="ts">{e.start ?? '----.--'} → {e.end ?? '----.--'}</span>
+      {e.logo ? <img src={e.logo} alt="" /> : null}
       <strong>{e.title || 'Position title'}</strong>
       <span className="org">{e.org || 'Organization'}</span>
       <span className="st" data-live={e.live || e.incoming || undefined}>{e.incoming ? 'Incoming' : e.live ? 'Active' : 'Closed'}</span>
@@ -148,6 +149,14 @@ export default function ExperienceEditor({ item, onClose }) {
           <div className="xp-form">
             <details open>
               <summary>Role details</summary>
+              <div className="xp-logo-field">
+                {draft.logo ? <img className="xp-logo" src={draft.logo} alt="" /> : <span className="xp-logo no-image" />}
+                <label className="btn small">{draft.logo ? 'Replace logo' : 'Upload logo'}
+                  <input type="file" className="sr-only" accept="image/*" onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) readLogo(f).then((logo) => { setLogoError(''); change({ logo }) }, (err) => setLogoError(err.message || 'That picture could not be opened. Try a PNG or JPG.')) }} />
+                </label>
+                {draft.logo ? <button type="button" className="btn small quiet" onClick={() => change({ logo: '' })}>Remove</button> : null}
+              </div>
+              {logoError ? <p className="field-error" role="alert">{logoError}</p> : null}
               <div className="fields">
                 <Field label="Position title" wide error={err('title')}><input value={draft.title} onChange={set('title')} aria-invalid={Boolean(err('title')) || undefined} /></Field>
                 <Field label="Organization" error={err('org')}><input list="xp-orgs" value={draft.org} onChange={set('org')} aria-invalid={Boolean(err('org')) || undefined} /></Field>
@@ -185,14 +194,6 @@ export default function ExperienceEditor({ item, onClose }) {
 
             <details open={!isNew}>
               <summary>Display settings</summary>
-              <div className="xp-logo-field">
-                {draft.logo ? <img className="xp-logo" src={draft.logo} alt="" /> : <span className="xp-logo no-image" />}
-                <label className="btn small">{draft.logo ? 'Replace logo' : 'Upload logo'}
-                  <input type="file" className="sr-only" accept="image/*" onChange={(e) => { const f = e.target.files[0]; e.target.value = ''; if (f) readLogo(f).then((logo) => { setLogoError(''); change({ logo }) }, (err) => setLogoError(err.message || 'That picture could not be opened. Try a PNG or JPG.')) }} />
-                </label>
-                {draft.logo ? <button type="button" className="btn small quiet" onClick={() => change({ logo: '' })}>Remove</button> : null}
-              </div>
-              {logoError ? <p className="field-error" role="alert">{logoError}</p> : null}
               <label className="switch"><span>Feature this role</span><input type="checkbox" role="switch" checked={Boolean(draft.featured)} onChange={(e) => change({ featured: e.target.checked })} /></label>
               <Field label="Display order"><input type="number" step="1" value={draft.order} onChange={(e) => change({ order: Math.trunc(Number(e.target.value)) })} /></Field>
               <p className="xp-hint">Your site lists the newest role first. Order only decides between roles that started in the same month.</p>
@@ -208,7 +209,7 @@ export default function ExperienceEditor({ item, onClose }) {
             <section aria-label="On your site">
               <h3>On your site</h3>
               <SitePreview x={draft} />
-              <p className="xp-hint">Every experience here is public. Your site does not show the type, skills, logo or featured mark yet.</p>
+              <p className="xp-hint">Every experience here is public. Your site does not show the type, skills or featured mark yet.</p>
             </section>
           </aside>
         </div>

@@ -134,6 +134,7 @@
 /* Values from the .log rules in futuristic.css at phone width */
 :where(.admin) .xp-site { display: grid; gap: 6px; padding: 16px 18px 20px; border: 1px solid rgb(214 226 242 / 0.14); background: #04060b; color: #a9b6c7; font: 400 11.5px/1.5 'JetBrains Mono', monospace; overflow-wrap: anywhere; }
 :where(.admin) .xp-site .ts { color: #8fbaff; font-size: 11px; letter-spacing: 0.06em; }
+:where(.admin) .xp-site img { width: 32px; height: 32px; padding: 3px; border-radius: 6px; background: #f4f6fa; object-fit: contain; }
 :where(.admin) .xp-site strong { color: #e6edf6; font: 400 15px/1.35 'Space Grotesk', system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 :where(.admin) .xp-site :is(.st, .where) { color: #8a97aa; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
 :where(.admin) .xp-site .st::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: #3d8bff; }
