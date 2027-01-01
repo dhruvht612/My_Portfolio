@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate, useOutlet } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useOutlet } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { BASE as ANALYTICS } from './analytics/nav'
 import Backdrop from './Backdrop'
 import CommandPalette from './CommandPalette'
-import { ALL_NAV, NAV } from './config'
+import { ALL_NAV, NAV, SHORTCUTS } from './config'
 import LiquidGlassExpandableSidebar from './GlassSidebar'
 import Editor from './Editor'
 import Navigation from './Navigation'
+import { isHome, openingPage, rememberPage } from './prefs'
+import AppearancePreview, { TrialBar } from './settings/Preview'
 import { useStore } from './store'
 import { Dialog, Empty, PageHead, Toasts } from './ui'
 
-const SHORTCUTS = [['Search, jump or create', 'Ctrl K'], ['Collapse the sidebar', 'Ctrl B'], ['Show this list', '?'], ['Close a panel', 'Esc'], ['Move around the portfolio map', 'Arrow keys']]
 
 function GlassNav() {
   const { db, prefs, setPref } = useStore()
@@ -36,9 +38,19 @@ function GlassNav() {
   )
 }
 
+/** Opening /admin, or signing in, goes to the page chosen in Settings. After that /admin is the dashboard. */
 export default function Shell() {
+  const { prefs } = useStore()
+  const { pathname } = useLocation()
+  const [opening, setOpening] = useState(() => (isHome(pathname) ? openingPage(prefs) : null))
+  if (opening && !isHome(opening) && isHome(pathname)) return <Navigate to={opening} replace />
+  return <Frame onOpen={() => setOpening(null)} />
+}
+
+function Frame({ onOpen }) {
   const { prefs, setPref, loading, blocked, failed, reload } = useStore()
   const { pathname } = useLocation()
+  const navigate = useNavigate()
   const outlet = useOutlet()
   const [overlay, setOverlay] = useState(null)
   const main = useRef(null)
@@ -52,11 +64,18 @@ export default function Shell() {
       const modalOpen = document.querySelector('dialog[open]')
       if (mod && key === 'k') { e.preventDefault(); if (!modalOpen) setOverlay('palette') }
       if (mod && key === 'b' && !typing) { e.preventDefault(); setPref({ collapsed: !prefs.collapsed }) }
+      if (mod && key === '.') { e.preventDefault(); if (!modalOpen) document.querySelector('.quick-set > button').click() }
+      if (mod && e.shiftKey && key === 'h') { e.preventDefault(); if (!modalOpen) navigate('/admin') }
       if (key === '?' && !typing && !modalOpen) setOverlay('shortcuts')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [prefs.collapsed, setPref])
+  }, [navigate, prefs.collapsed, setPref])
+
+  useEffect(() => rememberPage(pathname), [pathname])
+  /* Once: from here on, /admin is the dashboard. */
+  const opened = useRef(onOpen)
+  useEffect(() => opened.current(), [])
 
   /* On navigation, move focus to the new page's heading so keyboard and screen reader users land there. */
   useEffect(() => {
@@ -78,7 +97,7 @@ export default function Shell() {
               <Empty title={failed[blocked[0]]}>Nothing has been changed. Check your connection, then try again. <button type="button" className="btn" onClick={() => reload()}>Try again</button></Empty>
             </>
           ) : (
-            <motion.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
+            <motion.div key={pathname.startsWith(ANALYTICS) ? ANALYTICS : pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: 'easeOut' }}>
               {outlet}
             </motion.div>
           )}
@@ -92,6 +111,8 @@ export default function Shell() {
           <div className="actions"><button type="button" className="btn primary" onClick={() => setOverlay(null)}>Close</button></div>
         </Dialog>
       ) : null}
+      <TrialBar />
+      <AppearancePreview />
       <Backdrop />
       <Editor />
       <Toasts />

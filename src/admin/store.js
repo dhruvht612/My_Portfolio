@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { ensureClient, deleteRow, fetchSingle, insertRow, listSlugs, listTable, updateRow } from '../lib/admin/queries'
 import { ensureUniqueSlug, slugify } from '../lib/admin/slug'
 import { useToast, useToastList } from '../hooks/useToast'
@@ -12,23 +12,30 @@ import { skillSchema } from '../schemas/skill.schema'
 import { skillGroupSchema } from '../schemas/skillGroup.schema'
 import photo from '../assets/profile.png'
 import { TYPES } from './config'
+import { createPrefs, openBoard } from './prefsStore'
 import { clashes, fromRow, same, TABLES, toPatch } from './rows'
-import { byDay, history, loadVisits } from './visits'
+import { createSaver } from './saver'
+import { byDay, history, loadEvents, loadVisits } from './visits'
 
 /* Everything the admin shows, loaded once from Supabase and kept as raw rows. Pages read `db`, which is
    those rows under the names in rows.js, and change them only through the actions below. */
 export const StoreContext = createContext(null)
 export const useStore = () => useContext(StoreContext)
 
+/* Browser preferences. Outside React, so the Settings page, quick settings and the preview share one copy. */
+export const look = createPrefs()
+openBoard(look.get().prefs)
+
 const SCHEMAS = { projects: projectSchema, experiences: experienceSchema, certifications: certificationSchema, skills: skillSchema, groups: skillGroupSchema, blog: blogSchema, profile: profileSchema, education: educationSchema }
 const LISTS = Object.keys(TABLES).filter((t) => !TABLES[t].single)
 /* Without these the pages would show an empty portfolio, so they wait. The rest say so on their own page. */
 const NEEDED = ['projects', 'experiences', 'certifications', 'skills', 'groups', 'blog', 'messages', 'profile', 'education']
-const EMPTY = { ...Object.fromEntries(LISTS.map((t) => [t, []])), profile: null, education: null, visits: [] }
+const EMPTY = { ...Object.fromEntries(LISTS.map((t) => [t, []])), profile: null, education: null, visits: [], siteEvents: [] }
 
 const loaders = {
   ...Object.fromEntries(Object.entries(TABLES).map(([type, { table, order, descending, single }]) => [type, () => (single ? fetchSingle(table) : listTable(table, { column: order, ascending: !descending }))])),
   visits: loadVisits,
+  siteEvents: loadEvents,
 }
 
 /** The rules in src/schemas, applied to just the columns being written. */
@@ -86,6 +93,7 @@ function useStored(key, fallback) {
   return [value, setValue]
 }
 
+const CONTACT = 'contact_form'
 const cap = (s) => s[0].toUpperCase() + s.slice(1)
 const editLink = (type, id) => (type === 'blog' ? `/admin/blog/edit/${id}` : type === 'groups' ? TYPES.groups.path : `${TYPES[type].path}?edit=${id}`)
 
@@ -98,7 +106,11 @@ export function useCreateStore() {
   const [loading, setLoading] = useState(true)
   const [log, setLog] = useState([])
   const [editor, setEditor] = useState(null)
-  const [prefs, setPrefs] = useStored('admin.prefs', { collapsed: false, density: 'comfortable', motion: 'system', backdrop: 'Silk', theme: 'mono' })
+  const { prefs } = useSyncExternalStore(look.subscribe, look.get)
+  /* The contact form switch as chosen, until the database has it. */
+  const [wanted, setWanted] = useState(null)
+  const saver = useRef(null)
+  const [flagSave, setFlagSave] = useState({ how: 'saved', error: null })
   const [noticeState, setNoticeState] = useStored('admin.notices', { read: [], pinned: [], archived: [] })
 
   /* The latest rows, readable by an action that runs before the next render. */
@@ -113,7 +125,7 @@ export function useCreateStore() {
   const complain = useCallback((e, what) => messages.error(`${what} ${e?.message ?? ''}`.trim()), [messages])
 
   const reload = useCallback(async (types = Object.keys(loaders)) => {
-    const results = await Promise.allSettled(types.map((t) => loaders[t]()))
+    const results = await Promise.allSettled(types.map((t) => loaders[t](now.current[t])))
     results.forEach((r, i) => { if (r.status === 'fulfilled') setRaw(types[i], r.value) })
     setFailed((f) => ({ ...f, ...Object.fromEntries(results.map((r, i) => [types[i], r.status === 'rejected' ? r.reason?.message || 'No answer' : null])) }))
     setLoaded((l) => ({ ...l, ...Object.fromEntries(types.filter((t, i) => results[i].status === 'fulfilled').map((t) => [t, true])) }))
@@ -121,13 +133,16 @@ export function useCreateStore() {
   }, [setRaw])
   useEffect(() => { const first = setTimeout(reload); return () => clearTimeout(first) }, [reload])
 
+  /** Public website settings. contactForm is null until it has been read. */
+  const flags = useMemo(() => ({ contactForm: wanted ?? raw.flags.find((r) => r.id === CONTACT)?.enabled ?? null }), [raw.flags, wanted])
+
   const db = useMemo(() => {
     const visits = byDay(raw.visits)
     return {
       ...Object.fromEntries(LISTS.map((t) => [t, raw[t].map((r) => fromRow(t, r, raw))])),
       profile: { ...fromRow('profile', raw.profile), photo },
       education: fromRow('education', raw.education),
-      visits: raw.visits, views: visits, events: history(raw),
+      visits: raw.visits, siteEvents: raw.siteEvents, views: visits, events: history(raw),
     }
   }, [raw])
 
@@ -135,6 +150,15 @@ export function useCreateStore() {
     const mapped = (type) => now.current[type].map((r) => fromRow(type, r, now.current))
     const record = (kind, text, subject, to) => setLog((l) => [{ id: crypto.randomUUID(), kind, text, subject, to, at: new Date().toISOString() }, ...l])
     const put = (type, row) => setRaw(type, (rows) => (rows.some((r) => r.id === row.id) ? rows.map((r) => (r.id === row.id ? row : r)) : [row, ...rows]))
+
+    /* Made on first use, and kept: it holds a change that could not be written. */
+    const flagSaver = () => (saver.current ??= createSaver(async (enabled) => {
+      const row = await updateRow('feature_flags', CONTACT, { enabled })
+      setRaw('flags', (rows) => rows.map((r) => (r.id === CONTACT ? row : r)))
+    }, (how, error = null) => {
+      setFlagSave({ how, error })
+      if (how === 'saved') setWanted(null)
+    }))
 
     /* Quick changes show at once and are written one after another, so two clicks cannot cross. */
     /** Changes a list. Resolves true when every changed row was written, otherwise shows what is really stored. */
@@ -209,12 +233,21 @@ export function useCreateStore() {
           reload(linked.length ? [type, 'skills'] : [type])
         })
       },
-      setPref: (next) => setPrefs((p) => ({ ...p, ...next })),
+      setPref: look.setPref,
+      /** Rapid changes are joined; the outcome is in flagSave. */
+      setFlag({ contactForm }) { setWanted(contactForm); flagSaver().push(contactForm) },
+      retryFlags: () => flagSaver().retry(),
+      /** The same insert the public form makes. Returns the new message's id, or throws. */
+      async sendTestMessage() {
+        const row = await insertRow('contact_submissions', { name: 'Test message', email: 'test@example.com', message: 'Sent from Settings to check that the contact form reaches your inbox.' })
+        put('messages', row)
+        return row.id
+      },
       toggleNotice: (name, id, on) => setNoticeState((s) => ({ ...s, [name]: on ? [...new Set([...s[name], id])] : s[name].filter((x) => x !== id) })),
       openEditor: (type, item) => setEditor({ type, item }),
       closeEditor: () => setEditor(null),
     }
-  }, [complain, reload, setNoticeState, setPrefs, setRaw, toast])
+  }, [complain, reload, setNoticeState, setRaw, toast])
 
   /* What you did just now, then the last change to each item as the database has it. */
   const activity = useMemo(() => {
@@ -224,5 +257,5 @@ export function useCreateStore() {
 
   const blocked = NEEDED.filter((t) => !loaded[t] && failed[t])
 
-  return { db, loading, failed, blocked, log, activity, toasts: list, dismiss: messages.dismiss, toast, complain, editor, prefs, noticeState, ...actions }
+  return { db, loading, failed, blocked, log, activity, toasts: list, dismiss: messages.dismiss, toast, complain, editor, prefs, flags, flagSave, noticeState, ...actions }
 }

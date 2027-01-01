@@ -5,19 +5,32 @@ export const WINDOW = 180 /* days: the longest period, 90 days, and the one befo
 const PAGE = 1000 /* the most rows Supabase returns at once */
 const MOST = 20
 
-/** ponytail: counted in the browser, up to 20,000 rows. Past that, group by day in a database view. */
-export async function loadVisits() {
-  const since = new Date(Date.now() - WINDOW * 864e5).toISOString()
+const idOf = (r) => r.id ?? JSON.stringify(r)
+/** New rows first, each once. */
+export const joined = (fresh, known) => { const seen = new Set(fresh.map(idOf)); return [...fresh, ...known.filter((r) => !seen.has(idOf(r)))] }
+
+/** The rows of the window, newest first. With `known` rows, asks only for later ones: they are read every
+    15 seconds on Realtime. The extra minute catches a row that was stored a little after its own time.
+    ponytail: counted in the browser, up to 20,000 rows. Past that, group by day in a database view. */
+async function loadRecent(table, time, known) {
+  const since = new Date(known.length ? new Date(known[0][time]) - 60_000 : Date.now() - WINDOW * 864e5).toISOString()
   const rows = []
   for (let i = 0; i < MOST; i += 1) {
-    const { data, error } = await ensureClient().from('page_views')
-      .select('visitor_id, path, referrer, device_type, project_clicked, viewed_at')
-      .gte('viewed_at', since).order('viewed_at', { ascending: false }).range(i * PAGE, (i + 1) * PAGE - 1)
+    const { data, error } = await ensureClient().from(table)
+      .select('*').gte(time, since).order(time, { ascending: false }).range(i * PAGE, (i + 1) * PAGE - 1)
     if (error) throw error
     rows.push(...data)
     if (data.length < PAGE) break
   }
-  return rows
+  return joined(rows, known)
+}
+export const loadVisits = (known = []) => loadRecent('page_views', 'viewed_at', known)
+/** Interactions. None while the table does not exist: see supabase/sql/p3-01-analytics-tracking.sql. */
+export async function loadEvents(known = []) {
+  try { return await loadRecent('site_events', 'created_at', known) } catch (e) {
+    if (['42P01', 'PGRST205'].includes(e?.code)) return []
+    throw e
+  }
 }
 
 const pad = (n) => String(n).padStart(2, '0')
@@ -53,28 +66,7 @@ export function byDay(rows, measure = 'visits', all = rows, now = new Date()) {
   return out
 }
 
-export function sourceOf(referrer) {
-  const s = (referrer || 'direct').toLowerCase()
-  if (s === 'direct') return 'Direct'
-  try {
-    const host = new URL(s).hostname.replace(/^www\./, '')
-    return Object.entries({ linkedin: 'LinkedIn', github: 'GitHub', google: 'Google' }).find(([k]) => host.includes(k))?.[1] ?? host
-  } catch {
-    return 'Other'
-  }
-}
-export const deviceOf = (r) => (r.device_type ? r.device_type[0].toUpperCase() + r.device_type.slice(1) : 'Unknown')
 export const within = (rows, days, now = Date.now()) => { const d = new Date(now); d.setDate(d.getDate() - days + 1); const from = dayOf(d); return rows.filter((r) => dayOf(r.viewed_at) >= from) }
-
-/** Different people seen in the last five minutes. */
-export const liveVisitors = (rows, now = Date.now()) => count(rows.filter((r) => now - new Date(r.viewed_at) < 300_000), 'visitors')
-
-/** Percent of visitors who opened a single page, or null without visitors. */
-export function bounceRate(visits) {
-  const pages = new Map()
-  for (const { visitor_id: id } of visits) if (id) pages.set(id, (pages.get(id) ?? 0) + 1)
-  return pages.size ? Math.round(([...pages.values()].filter((n) => n === 1).length / pages.size) * 100) : null
-}
 
 /** [name, share in percent, count], largest first. */
 export function shares(rows, key, most = 8) {

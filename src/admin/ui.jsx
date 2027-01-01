@@ -91,8 +91,8 @@ export function Confirm({ title, body, action, onConfirm, onClose }) {
   )
 }
 
-/** Dropdown. Children are buttons or links; arrow keys move between them. */
-export function Menu({ label, trigger, className = '', panelClass = '', children }) {
+/** Dropdown. Children are buttons or links; arrow keys move between them. `stay` keeps it open after a choice that is not a link. */
+export function Menu({ label, trigger, className = '', panelClass = '', rootClass = '', stay, children }) {
   const [open, setOpen] = useState(false)
   const root = useRef(null)
   const button = useRef(null)
@@ -117,7 +117,7 @@ export function Menu({ label, trigger, className = '', panelClass = '', children
   }
 
   return (
-    <div className="menu" ref={root} onKeyDown={onKeyDown} onBlur={(e) => { if (e.relatedTarget && !root.current.contains(e.relatedTarget)) setOpen(false) }}>
+    <div className={`menu ${rootClass}`} ref={root} onKeyDown={onKeyDown} onBlur={(e) => { if (e.relatedTarget && !root.current.contains(e.relatedTarget)) setOpen(false) }}>
       <button ref={button} type="button" className={className} aria-label={label} aria-expanded={open} onClick={() => setOpen((o) => !o)}>{trigger}</button>
       <AnimatePresence>
         {open ? (
@@ -127,7 +127,7 @@ export function Menu({ label, trigger, className = '', panelClass = '', children
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
-            onClick={(e) => { if (e.target.closest('a, button')) setOpen(false) }}
+            onClick={(e) => { if (e.target.closest(stay ? 'a, [data-close]' : 'a, button')) setOpen(false) }}
           >
             {children}
           </motion.div>

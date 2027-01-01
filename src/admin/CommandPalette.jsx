@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Pencil, Plus, Search } from 'lucide-react'
+import { BarChart3, Pencil, Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { PAGES, pathOf } from './analytics/nav'
 import { ALL_NAV, CONTENT, TYPES } from './config'
+import { FIND } from './settings/nav'
 import { useStore } from './store'
 import { Dialog } from './ui'
 
@@ -16,14 +18,16 @@ export default function CommandPalette({ onClose }) {
     ...CONTENT.map((t) => ({ id: `new-${t}`, group: 'Create', label: `New ${TYPES[t].one}`, icon: Plus, run: () => openEditor(t) })),
     { id: 'new-blog', group: 'Create', label: 'New post', icon: Plus, run: () => navigate('/admin/blog/new') },
     ...ALL_NAV.map((n) => ({ id: n.to, group: 'Go to', label: n.label, icon: n.icon, run: () => navigate(n.to) })),
+    ...PAGES.filter((p) => p.id).map((p) => ({ id: pathOf(p.id), group: 'Analytics', label: `Analytics: ${p.label}`, icon: BarChart3, run: () => navigate(pathOf(p.id)) })),
+    ...FIND.map((f) => ({ id: `set-${f.label}`, group: 'Settings', label: f.label, words: f.words, icon: SlidersHorizontal, run: () => navigate(`/admin/settings#${f.to}`) })),
     ...CONTENT.flatMap((t) => db[t].map((x) => ({ id: `${t}-${x.id}`, group: 'Edit', label: x.title, hint: TYPES[t].one, icon: Pencil, run: () => openEditor(t, x) }))),
     ...db.blog.map((b) => ({ id: `blog-${b.id}`, group: 'Edit', label: b.title, hint: 'post', icon: Pencil, run: () => navigate(`/admin/blog/edit/${b.id}`) })),
   ], [db, navigate, openEditor])
 
   const q = query.trim().toLowerCase()
   const hits = q
-    ? commands.filter((c) => `${c.label} ${c.hint ?? ''}`.toLowerCase().includes(q)).slice(0, 30)
-    : commands.filter((c) => c.group !== 'Edit')
+    ? commands.filter((c) => `${c.label} ${c.hint ?? ''} ${c.words ?? ''}`.toLowerCase().includes(q)).slice(0, 30)
+    : commands.filter((c) => !['Edit', 'Settings'].includes(c.group))
 
   const run = (c) => { if (c) { onClose(); setTimeout(c.run) } }
   const move = (i) => {

@@ -1,4 +1,4 @@
-import { addWidget, boardOf, derive, layoutFor, load, nudge, orderFor, PRESETS, removeWidget, reorder, save, settle, WIDGETS } from './layouts'
+import { addWidget, boardOf, derive, layoutFor, load, nudge, orderFor, PRESETS, removeWidget, reorder, resetAll, save, SAVED, settle, STARTERS, WIDGETS } from './layouts'
 
 const KEY = 'admin.dashboard'
 const ids = (list) => list.map((o) => o.i).sort()
@@ -8,7 +8,7 @@ const at = (list, id) => list.find((o) => o.i === id)
 beforeEach(() => localStorage.clear())
 
 test('presets are already settled, on desktop and tablet', () => {
-  for (const b of Object.values(PRESETS)) {
+  for (const b of [...Object.values(PRESETS), ...STARTERS.map((s) => s.board)]) {
     expect(settle(b.lg, 12)).toEqual(b.lg)
     expect(clashes(derive(b.lg))).toBe(false)
     expect(ids(derive(b.lg))).toEqual(ids(b.lg))
@@ -18,7 +18,7 @@ test('presets are already settled, on desktop and tablet', () => {
 test('any run of adds, removes and moves keeps every widget once, in bounds, with no overlap', () => {
   let b = PRESETS.custom
   for (const id of Object.keys(WIDGETS)) b = addWidget(b, id)
-  expect(b.lg).toHaveLength(12)
+  expect(b.lg).toHaveLength(Object.keys(WIDGETS).length)
   let seed = 7
   const next = (n) => (seed = (seed * 48271) % 2147483647) % n
   for (let n = 0; n < 400; n++) {
@@ -30,7 +30,7 @@ test('any run of adds, removes and moves keeps every widget once, in bounds, wit
     b = { ...b, [cols === 12 ? 'lg' : 'md']: list }
   }
   b = removeWidget(b, 'traffic')
-  expect([b.lg.length, b.md.length]).toEqual([11, 11])
+  expect([b.lg.length, b.md.length]).toEqual(Array(2).fill(Object.keys(WIDGETS).length - 1))
 })
 
 test('up and down trade places with the neighbour', () => {
@@ -86,4 +86,16 @@ test('when storage refuses, the change is reported and still held for this visit
   expect(load().data.preset).toBe('custom')
   setItem.mockRestore()
   expect(save(load().data)).toBe(true)
+})
+
+test('a reset is heard on the same page and can be undone', () => {
+  let heard = 0
+  const count = () => { heard++ }
+  window.addEventListener(SAVED, count)
+  save({ v: 1, preset: 'custom', at: null, boards: { overview: STARTERS[3].board } })
+  const undo = resetAll()
+  expect([heard, Object.keys(load().data.boards)]).toEqual([2, []])
+  undo()
+  expect([heard, ids(load().data.boards.overview.lg)]).toEqual([3, ids(STARTERS[3].board.lg)])
+  window.removeEventListener(SAVED, count)
 })

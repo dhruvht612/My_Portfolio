@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Award, Briefcase, FileText, FolderGit2, GraduationCap, Mail, Plus, Sparkles, UserRound } from 'lucide-react'
+import Board from './Board'
 import { CONTENT, TYPES } from './config'
 import { finishedCount, gapText, missing, portfolioScores, recommendations, trend } from './insights'
-import { WIDGETS } from './layouts'
 import { latest, overview, SERVICES, STATUS } from './healthChecks'
 import { useStore } from './store'
 import { useObservatory } from './useObservatory'
@@ -407,31 +407,6 @@ const BODIES = {
   system: { Body: System },
 }
 
-/** The card around a widget. `stacked` is the phone view, where height follows the content instead of the grid. */
-export default function Widget({ id, stacked, inert, hidden, children }) {
-  const { Body, sub, bare } = BODIES[id]
-  const body = useRef(null)
-  const [box, setBox] = useState(null)
-  useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => setBox({ width: Math.round(entry.contentRect.width), height: Math.round(entry.contentRect.height) }))
-    watch.observe(body.current)
-    return () => watch.disconnect()
-  }, [])
-  const height = stacked ? 0 : box?.height ?? 0
-  const fit = (row, taken = 0) => (height ? Math.max(1, Math.floor((height - taken + 1) / row)) : 5)
-
-  return (
-    <section className={`panel widget ${bare ? 'bare' : ''}`} data-widget={id} data-stacked={stacked || undefined} data-hidden={hidden || undefined} aria-labelledby={`w-${id}`}>
-      <div className="widget-inner" inert={inert}>
-        <header className={bare ? 'sr-only' : 'widget-head'}>
-          <h2 id={`w-${id}`}>{WIDGETS[id].title}</h2>
-          {sub ? <p>{sub}</p> : null}
-        </header>
-        <div className="widget-body" ref={body}>
-          {box ? <Body width={box.width} height={height} fit={fit} /> : null}
-        </div>
-      </div>
-      {children}
-    </section>
-  )
+export default function DashboardBoard() {
+  return <Board bodies={BODIES} />
 }

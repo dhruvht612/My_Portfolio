@@ -1,0 +1,80 @@
+/* Education: a plain settings editor, black, white and grey in every theme, so a theme's accent and
+   error colours become ink here. Errors are shown with words and a stronger edge. */
+.admin .edu { --accent: var(--ink); --accent-hover: var(--ink); --on-accent: var(--page); --invalid: var(--ink); --error-text: var(--ink); }
+:where(.admin) .edu .edu-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; align-items: start; }
+:where(.admin) .edu .panel { padding: 20px; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+:where(.admin) .edu .edu-none, :where(.admin) .edu .edu-hint { color: var(--muted); font-size: 13px; }
+:where(.admin) .edu .edu-none { margin-bottom: 12px; }
+:where(.admin) .edu .edu-hint { margin-top: 8px; }
+
+/* Status */
+:where(.admin) .edu .edu-status { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 13px; }
+:where(.admin) .edu .edu-status:is([data-state='dirty'], [data-state='failed']) { color: var(--ink); font-weight: 500; }
+:where(.admin) .edu .edu-status .lucide-loader-circle { animation: edu-spin 0.9s linear infinite; }
+@keyframes edu-spin { to { transform: rotate(1turn); } }
+
+/* Academic information */
+:where(.admin) .edu .switch { padding: 4px 0; border-block: 1px solid var(--line); }
+.admin .edu .upload > :is(img, .no-image) { width: 48px; height: 48px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; object-fit: contain; }
+:where(.admin) .edu .edu-progress { display: grid; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.admin .edu .edu-progress .field { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+:where(.admin) .edu .edu-percent { position: relative; width: 84px; }
+:where(.admin) .edu .edu-percent > span { position: absolute; right: 12px; top: 50%; color: var(--muted); transform: translateY(-50%); pointer-events: none; }
+.admin .edu .edu-percent input { padding-right: 30px; text-align: right; font-variant-numeric: tabular-nums; appearance: textfield; }
+.admin .edu .edu-percent input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+:where(.admin) .edu .meter i { background: var(--ink); transition: width 0.2s; }
+
+/* Focus areas: the name itself is the drag handle */
+:where(.admin) .edu .edu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+:where(.admin) .edu .edu-chips li { display: inline-flex; align-items: center; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
+:where(.admin) .edu .edu-chips li[data-repeated] { border-color: var(--ink); }
+.admin .edu .edu-chips .grip { display: block; width: auto; min-width: 0; height: auto; min-height: 28px; padding: 3px 2px 3px 10px; color: var(--ink) !important; font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.admin .edu .edu-chips .icon-btn:last-child { width: 26px; height: 28px; }
+.admin .edu .edu-chips .icon-btn svg { width: 13px; height: 13px; }
+:where(.admin) .edu .edu-add { display: flex; gap: 8px; }
+:where(.admin) .edu .edu-add input { flex: 1; min-width: 0; }
+
+/* Highlights */
+:where(.admin) .edu .edu-groups { display: grid; gap: 12px; margin-bottom: 12px; }
+:where(.admin) .edu .edu-groups:empty { display: none; }
+:where(.admin) .edu .edu-groups > li { min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+:where(.admin) .edu .edu-group-head { display: flex; align-items: center; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line); }
+:where(.admin) .edu .line-list { padding: 4px; }
+:where(.admin) .edu .line-list li { display: flex; align-items: center; gap: 2px; border-radius: 6px; }
+.admin .edu :is(.line-list input, .edu-title) { flex: 1; min-width: 0; min-height: 32px; padding: 4px 8px; border-color: transparent; border-radius: 5px; background: none; }
+.admin .edu .edu-title { font-weight: 600; }
+.admin .edu :is(.line-list input, .edu-title):hover { background: var(--raised); }
+.admin .edu :is(.line-list input, .edu-title):focus { border-color: var(--line-strong); background: var(--page); outline: none; }
+:where(.admin) .edu .edu-groups .icon-btn { width: 28px; height: 28px; }
+:where(.admin) .edu .edu-groups .icon-btn svg { width: 14px; height: 14px; }
+.admin .edu .line-list > .btn { border-color: transparent; background: none; color: var(--muted); }
+.admin .edu .line-list > .btn:hover { color: var(--ink); background: var(--raised); }
+
+/* Dragging */
+:where(.admin) .edu .grip { cursor: grab; touch-action: none; }
+:where(.admin) .edu .grip:active { cursor: grabbing; }
+:where(.admin) .edu [data-dragging] { opacity: 0.45; }
+:where(.admin) .edu [data-target] { box-shadow: 0 0 0 1px var(--ink); }
+
+/* Save bar */
+:where(.admin) .edu .savebar { max-width: none; padding: 12px 0; border-top: 1px solid var(--line); background: var(--page); }
+:where(.admin) .edu .savebar .edu-status { flex: 1; }
+
+@media (max-width: 1000px) {
+  :where(.admin) .edu .edu-cols { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 800px) {
+  /* 16px stops phones zooming in on a field. */
+  .admin .edu input { font-size: 16px; }
+  .admin .edu :is(.line-list input, .edu-title) { min-height: 40px; }
+  :where(.admin) .edu .edu-groups .icon-btn { width: 36px; height: 40px; }
+  :where(.admin) .edu .edu-groups .grip { width: 28px; }
+  .admin .edu :is(.line-list input, .edu-title) { padding-inline: 4px; text-overflow: ellipsis; }
+  .admin .edu .edu-chips .grip { min-height: 38px; padding-block: 8px; }
+  .admin .edu .edu-chips .icon-btn:last-child { width: 38px; height: 38px; }
+}
+@media (max-width: 600px) {
+  :where(.admin) .edu .panel { padding: 16px; }
+  :where(.admin) .edu .savebar { flex-wrap: wrap; }
+  :where(.admin) .edu .savebar .edu-status { flex: 1 0 100%; }
+}

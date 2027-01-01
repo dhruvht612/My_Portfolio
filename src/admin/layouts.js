@@ -1,6 +1,6 @@
 import { verticalCompactor } from 'react-grid-layout/core'
 
-/* Which widgets are on the dashboard, where, and how big. Only placement lives here:
+/* Which widgets are on each board, where, and how big. Only placement lives here:
    nothing in this file can touch portfolio content. */
 
 export const ROW = 24
@@ -21,6 +21,15 @@ export const WIDGETS = {
   productivity: { title: 'Productivity', about: 'What is waiting, what to do next, what you just edited', size: [4, 11], min: [3, 6] },
   actions: { title: 'Quick actions', about: 'Create content or jump to a page', size: [4, 7], min: [2, 4] },
   system: { title: 'System status', about: 'Service checks, errors and the latest deployment', size: [4, 10], min: [3, 6] },
+  /* The analytics overview. */
+  'an-figures': { title: 'Key figures', about: 'Visits, visitors, pageviews, daily average and growth', size: [12, 4], min: [4, 3] },
+  'an-traffic': { title: 'Traffic', about: 'Visits, visitors or pageviews over time', size: [8, 11], min: [4, 7] },
+  'an-insights': { title: 'What changed', about: 'The largest changes, in words', size: [4, 11], min: [3, 5] },
+  'an-pages': { title: 'Top pages', about: 'The pages opened most', size: [5, 8], min: [3, 5] },
+  'an-sources': { title: 'Where visits start', about: 'Direct, search, LinkedIn, GitHub and other sites', size: [4, 8], min: [3, 5] },
+  'an-devices': { title: 'Devices', about: 'Computers, phones and tablets', size: [3, 8], min: [3, 5] },
+  'an-clock': { title: 'When people visit', about: 'Visits by weekday and hour', size: [7, 10], min: [4, 10] },
+  'an-activity': { title: 'Recent activity', about: 'The latest pages opened and links selected', size: [5, 10], min: [3, 5] },
 }
 
 const board = (...cells) => ({ lg: cells.map(([i, x, y, w, h]) => ({ i, x, y, w, h })), hidden: [] })
@@ -39,7 +48,25 @@ export const PRESETS = {
     ['projects', 0, 13, 7, 12], ['activity', 7, 13, 5, 12],
   ),
   custom: board(),
+  visits: board(
+    ['an-figures', 0, 0, 12, 4], ['an-traffic', 0, 4, 8, 11], ['an-insights', 8, 4, 4, 11],
+    ['an-pages', 0, 15, 5, 8], ['an-sources', 5, 15, 4, 8], ['an-devices', 9, 15, 3, 8],
+    ['an-clock', 0, 23, 7, 10], ['an-activity', 7, 23, 5, 10],
+  ),
 }
+/* Arrangements offered in Settings. Applying one replaces a single tab, and can be undone. */
+export const STARTERS = [
+  { id: 'standard', name: 'Standard', about: 'The arrangement the dashboard starts with', board: PRESETS.overview },
+  { id: 'compact', name: 'Compact', about: 'Seven widgets in short rows, most of it on one screen', board: board(
+    ['kpis', 0, 0, 12, 4], ['traffic', 0, 4, 5, 8], ['activity', 5, 4, 4, 8], ['messages', 9, 4, 3, 8],
+    ['projects', 0, 12, 5, 8], ['productivity', 5, 12, 4, 8], ['system', 9, 12, 3, 8],
+  ) },
+  { id: 'analytics', name: 'Analytics Focus', about: 'Traffic, system status and scores first', board: PRESETS.analytics },
+  { id: 'minimal', name: 'Minimal Workspace', about: 'What is waiting, and your messages', board: board(
+    ['productivity', 0, 0, 7, 11], ['messages', 7, 0, 5, 11],
+  ) },
+]
+/* The dashboard's own tabs. `visits` is the analytics overview, so it is not one of them. */
 export const PRESET_NAMES = [['overview', 'Overview'], ['analytics', 'Analytics'], ['productivity', 'Productivity'], ['custom', 'Custom']]
 
 const clamp = (n, low, high) => Math.min(Math.max(n, low), high)
@@ -182,14 +209,14 @@ export function load() {
     if (saved?.v !== 1 || typeof saved.boards !== 'object' || !saved.boards) throw new Error('Unknown layout format')
     const boards = {}
     let recovered = false
-    for (const [name] of PRESET_NAMES) {
+    for (const name of Object.keys(PRESETS)) {
       if (!Object.hasOwn(saved.boards, name)) continue
       const b = cleanBoard(saved.boards[name])
       if (b) boards[name] = b
       else recovered = true
     }
     if (recovered) localStorage.setItem(`${KEY}.backup`, raw)
-    return { data: { v: 1, preset: Object.hasOwn(PRESETS, saved.preset) ? saved.preset : 'overview', at: saved.at ?? null, boards }, recovered }
+    return { data: { v: 1, preset: PRESET_NAMES.some(([id]) => id === saved.preset) ? saved.preset : 'overview', at: saved.at ?? null, boards }, recovered }
   } catch {
     try { if (raw) localStorage.setItem(`${KEY}.backup`, raw) } catch { /* storage is blocked, nothing to keep */ }
     return { data: FRESH, recovered: Boolean(raw) }
@@ -201,14 +228,17 @@ export function save(data) {
   try {
     localStorage.setItem(KEY, JSON.stringify(data))
     unsaved = null
-    return true
   } catch {
     unsaved = data
-    return false
   }
+  /* Browsers tell only the other tabs. Everything on this page that shows a layout hears it here. */
+  window.dispatchEvent(new Event(SAVED))
+  return !unsaved
 }
+export const SAVED = 'admin-layouts-saved'
+export const isUnsaved = () => unsaved !== null
 
-/** Every preset back to its default. Returns a function that undoes it. */
+/** Every tab of the dashboard and the analytics overview back to its default. Returns a function that undoes it. */
 export function resetAll() {
   const before = load().data
   save(FRESH)

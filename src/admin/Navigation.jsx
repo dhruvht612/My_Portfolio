@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { Award, Bell, Briefcase, ChevronDown, FileText, FolderGit2, Keyboard, LogOut, Menu as MenuIcon, Plus, Search, Settings, UserRound, X } from 'lucide-react'
+import { pageAt } from './analytics/nav'
 import { ALL_NAV, NAV } from './config'
 import { notices, recommendations } from './insights'
 import { supabase } from '../lib/supabase'
+import QuickSettings from './settings/QuickSettings'
 import { useStore } from './store'
 import { Ago, Menu } from './ui'
 
@@ -19,7 +21,7 @@ function Crumbs() {
   return (
     <nav className="crumbs" aria-label="Breadcrumb">
       <Link to="/admin">Dashboard</Link><span aria-hidden>/</span>
-      {deeper ? <><Link to={page.to}>{page.label}</Link><span aria-hidden>/</span><strong aria-current="page">{pathname.endsWith('/new') ? 'New post' : 'Edit post'}</strong></> : <strong aria-current="page">{page?.label}</strong>}
+      {deeper ? <><Link to={page.to}>{page.label}</Link><span aria-hidden>/</span><strong aria-current="page">{pageAt(pathname)?.label ?? (pathname.endsWith('/new') ? 'New post' : 'Edit post')}</strong></> : <strong aria-current="page">{page?.label}</strong>}
     </nav>
   )
 }
@@ -86,6 +88,7 @@ export default function Navigation({ openPalette, openShortcuts }) {
         <button type="button" className="searchbox" onClick={openPalette}>
           <Search aria-hidden /><span>Search or create</span><kbd>Ctrl K</kbd>
         </button>
+        <QuickSettings />
         <Menu
           label={`Notifications, ${waiting.length} unread`} className="icon-btn" panelClass="wide"
           trigger={<><Bell aria-hidden />{waiting.length ? <span className="dot" /> : null}</>}
