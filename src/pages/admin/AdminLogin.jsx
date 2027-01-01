@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import SkipLink from '../../components/SkipLink'
 import { SupabaseConfigureHintBody } from '../../components/admin/SupabaseConfigureHint'
 import { useAuth } from '../../hooks/useAuth'
@@ -7,6 +7,7 @@ import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 
 export default function AdminLogin() {
   const navigate = useNavigate()
+  const from = useLocation().state?.from ?? '/admin'
   const { session, loading, configured, mfaRequired, signOut } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,9 +20,9 @@ export default function AdminLogin() {
 
   useEffect(() => {
     if (!loading && configured && session && !mfaRequired) {
-      navigate('/admin', { replace: true })
+      navigate(from, { replace: true })
     }
-  }, [loading, configured, session, mfaRequired, navigate])
+  }, [loading, configured, session, mfaRequired, navigate, from])
 
   const inputClass =
     'admin-auth-input w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 text-slate-50 shadow-inner focus:border-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500/35 transition-all'
@@ -49,8 +50,13 @@ export default function AdminLogin() {
     try {
       const { data, error: listError } = await supabase.auth.mfa.listFactors()
       if (listError) throw listError
-      const { error: codeError } = await supabase.auth.mfa.challengeAndVerify({ factorId: data.totp[0]?.id, code: code.trim() })
-      if (codeError) throw codeError
+      /* The code may be from a backup authenticator, and it does not say which one. */
+      let refused = new Error('No authenticator is set up for this account.')
+      for (const { id } of data.totp) {
+        refused = (await supabase.auth.mfa.challengeAndVerify({ factorId: id, code: code.trim() })).error
+        if (!refused || refused.code !== 'mfa_verification_failed') break
+      }
+      if (refused) throw refused
     } catch (err) {
       setError(err.message || 'Could not check that code.')
       setCode('')

@@ -1,13 +1,16 @@
 import { useEffect } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import PageLoader from '../PageLoader'
 
 export default function ProtectedRoute({ children }) {
   const { session, loading, configured, isAdmin, mfaRequired, signOut } = useAuth()
+  const { pathname } = useLocation()
   if (!configured) return <Navigate to="/admin/login" replace />
   if (loading) return <PageLoader />
-  if (!session || mfaRequired) return <Navigate to="/admin/login" replace />
+  if (!session) return <Navigate to="/admin/login" replace />
+  /* Back to the same page after the code, so a password reset link still ends where it should. */
+  if (mfaRequired) return <Navigate to="/admin/login" replace state={{ from: pathname }} />
   if (!isAdmin) return <SignOutNonAdmin signOut={signOut} />
   return children
 }
