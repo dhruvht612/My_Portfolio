@@ -40,7 +40,7 @@ CI order: `lint:ci → test:run → build → size`. All must pass.
 src/
 ├── main.jsx              # Entry — imports styles in order: fonts → tokens → base → index.css → interactions
 ├── App.jsx               # Router, providers, lazy-loaded pages
-├── admin/                # The admin console: pages, store, themes, CSS (one lazy chunk, AdminApp.jsx)
+├── admin/                # The admin console: pages, store, themes, CSS (loaded on demand, AdminApp.jsx)
 ├── components/           # Public components + ui kit (components/admin is the previous admin, see below)
 │   └── futuristic/       # The public site: WebGL city (CityLayout, engine/kageCity.js, sections)
 ├── pages/                # Route pages (public + admin/)
@@ -76,6 +76,9 @@ Admin pages read and write through `src/admin/store.js`. `rows.js` maps table ro
 - The admin console is not linked from the public site and `/admin` is disallowed in `robots.txt`.
 - `src/admin/` is the console; `AdminApp.jsx` holds its routes. Every selector in its CSS starts with `:where(.admin)`, and class names must not clash with public ones (the public `.glass` once leaked in).
 - Themes (`themes.css`, `themes.js`) are set with `data-admin-theme` on `<html>` while the admin is open. They change colours and type only; the nav bar and sidebar layout stay the same.
+- Browser preferences live in `prefs.js` (choices, colours, `wear`/`unwear`) and `prefsStore.js` (one shared store, saved under `admin.prefs`). The Settings page is `src/admin/settings/`. Only the contact form switch there changes the public site (`feature_flags`).
+- Analytics is `src/admin/analytics/`, one lazy page per route; every number comes from its `data.js`. Browser and referrer details come from `page_views`; location, campaigns and `site_events` stay marked "not recorded" until `supabase/sql/p3-01-analytics-tracking.sql` has been run and the public site sends them.
+- `Board.jsx` draws every widget board (dashboard and analytics); layouts are in `layouts.js`.
 - The login page is dark-only (`.admin-scope`).
 - `/api/pipeline` feeds the CI/CD page, `/api/github` the GitHub page and `/api/health` part of System health. `npm run dev` serves all three.
 - The previous admin (`src/pages/admin/*` except `AdminLogin`, and `src/components/admin/*` except `ProtectedRoute` and `SupabaseConfigureHint`) is no longer routed. Don't build on it. Its Zod schemas are in `src/schemas/`.
