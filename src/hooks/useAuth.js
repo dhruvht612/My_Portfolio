@@ -20,7 +20,8 @@ export function useAuth() {
 
   const signOut = useCallback(async () => {
     if (!supabase) return
-    await supabase.auth.signOut()
+    /* This browser only. The default logs out every browser the account uses. */
+    await supabase.auth.signOut({ scope: 'local' })
   }, [])
 
   useEffect(() => {

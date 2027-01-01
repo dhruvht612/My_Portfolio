@@ -106,7 +106,7 @@ export default function Navigation({ openPalette, openShortcuts }) {
           <Link to="/admin/settings"><Settings aria-hidden />Settings</Link>
           <button type="button" onClick={openShortcuts}><Keyboard aria-hidden />Keyboard shortcuts</button>
           <hr />
-          <button type="button" onClick={() => supabase.auth.signOut()}><LogOut aria-hidden />Log out</button>
+          <button type="button" onClick={() => supabase.auth.signOut({ scope: 'local' })}><LogOut aria-hidden />Log out</button>
         </Menu>
       </div>
     </header>

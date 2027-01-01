@@ -15,10 +15,11 @@ import Releases from './Releases'
 import Shell from './Shell'
 import Skills from './Skills'
 import { StoreContext, useCreateStore } from './store'
-import { Account, Logs, Notifications } from './SystemPages'
+import { Logs, Notifications } from './SystemPages'
 import './admin.css'
 import './themes.css'
 
+const Account = lazy(() => import('./settings/Account'))
 const Analytics = lazy(() => import('./analytics/AnalyticsLayout'))
 const Education = lazy(() => import('./Education'))
 const Settings = lazy(() => import('./settings/Settings'))
@@ -70,7 +71,7 @@ function Admin() {
               <Route path="logs" element={<Logs />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="settings" element={later(<Settings />)} />
-              <Route path="account" element={<Account />} />
+              <Route path="account" element={later(<Account />)} />
               <Route path="*" element={<Navigate to="/admin" replace />} />
             </Route>
           </Routes>

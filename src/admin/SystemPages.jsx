@@ -1,12 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, ArchiveRestore, Pin } from 'lucide-react'
-import { supabase } from '../lib/supabase'
-import Fields from './Fields'
 import { notices } from './insights'
 import { useStore } from './store'
-import TwoFactorCard from './TwoFactorCard'
-import { Ago, Empty, PageHead, Panel, Segmented } from './ui'
+import { Ago, Empty, PageHead, Segmented } from './ui'
 
 export function Logs() {
   const { db, failed, reload, remove } = useStore()
@@ -63,52 +60,6 @@ export function Notifications() {
           ))}
         </ul>
       ) : <Empty title="Nothing here">New messages, page errors and unpublished drafts will be listed on this page.</Empty>}
-    </>
-  )
-}
-
-export function Account() {
-  const { toast, complain } = useStore()
-  const [user, setUser] = useState(null)
-  const [account, setAccount] = useState({ name: '', email: '' })
-  const [busy, setBusy] = useState(false)
-  useEffect(() => {
-    let live = true
-    supabase.auth.getUser().then(({ data, error }) => {
-      if (!live) return
-      if (error) { complain(error, 'Your account could not be loaded.'); return }
-      setUser(data.user)
-      setAccount({ name: data.user.user_metadata?.full_name ?? '', email: data.user.email ?? '' })
-    })
-    return () => { live = false }
-  }, [complain])
-
-  const save = async (e) => {
-    e.preventDefault()
-    setBusy(true)
-    const email = account.email.trim()
-    const moved = email !== user.email
-    const { data, error } = await supabase.auth.updateUser({ data: { full_name: account.name.trim() }, ...(moved && { email }) })
-    setBusy(false)
-    if (error) { complain(error, 'Your account could not be saved.'); return }
-    setUser(data.user)
-    toast(moved ? 'Check your inbox to confirm the new email' : 'Account saved')
-  }
-  return (
-    <>
-      <PageHead title="Account profile" sub="How you sign in to this admin" />
-      <div className="stack form">
-        <Panel title="Sign-in details">
-          <form onSubmit={save}>
-            <Fields fields={[['name', 'Name', 'half'], ['email', 'Email', 'half']]} value={account} onChange={setAccount} />
-            <div className="actions"><button className="btn primary" disabled={!user || busy || !account.email.trim()}>{busy ? 'Saving' : 'Save changes'}</button></div>
-          </form>
-        </Panel>
-        <TwoFactorCard />
-        <Panel title="This session" sub={user?.last_sign_in_at ? <>Signed in <Ago at={user.last_sign_in_at} /></> : 'Signed in on this browser.'}>
-          <button type="button" className="btn" onClick={() => supabase.auth.signOut()}>Log out</button>
-        </Panel>
-      </div>
     </>
   )
 }
