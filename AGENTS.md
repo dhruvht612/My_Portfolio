@@ -77,6 +77,7 @@ Admin pages read and write through `src/admin/store.js`. `rows.js` maps table ro
 - `src/admin/` is the console; `AdminApp.jsx` holds its routes. Every selector in its CSS starts with `:where(.admin)`, and class names must not clash with public ones (the public `.glass` once leaked in).
 - Themes (`themes.css`, `themes.js`) are set with `data-admin-theme` on `<html>` while the admin is open. They change colours and type only; the nav bar and sidebar layout stay the same.
 - Browser preferences live in `prefs.js` (choices, colours, `wear`/`unwear`) and `prefsStore.js` (one shared store, saved under `admin.prefs`). The Settings page is `src/admin/settings/`. Only the contact form switch there changes the public site (`feature_flags`).
+- Account profile (`settings/Account.jsx`) reads and writes Supabase Auth only, through `settings/useAccount.js`; its rules are in `accountRules.js`. Show only what the provider returns: no recovery codes, session list, failed sign-ins or location. Log out with `{ scope: 'local' }`: the default ends every session.
 - Analytics is `src/admin/analytics/`, one lazy page per route; every number comes from its `data.js`. Browser and referrer details come from `page_views`; location, campaigns and `site_events` stay marked "not recorded" until `supabase/sql/p3-01-analytics-tracking.sql` has been run and the public site sends them.
 - `Board.jsx` draws every widget board (dashboard and analytics); layouts are in `layouts.js`.
 - The login page is dark-only (`.admin-scope`).

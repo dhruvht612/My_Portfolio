@@ -1,0 +1,124 @@
+/* The Account profile page. State is a filled shape or an outline, always beside words. */
+:where(.admin) .ac-guard { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 13px; }
+:where(.admin) .ac-guard svg { width: 15px; height: 15px; }
+:where(.admin) .ac-guard[data-on] { background: var(--ink); box-shadow: none; color: var(--page); font-weight: 500; }
+
+/* Who you are, and the way in */
+:where(.admin) .st .ac-top { display: grid; gap: 26px; padding: 26px 28px; }
+:where(.admin) .ac-who { display: flex; align-items: center; gap: 16px; }
+:where(.admin) .ac-who > div { flex: 1; min-width: 0; }
+:where(.admin) .ac-who :is(img, .none) { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--raised); object-fit: cover; }
+:where(.admin) .ac-who strong { font: 500 20px/1.3 var(--display); }
+:where(.admin) .ac-who p { overflow: hidden; color: var(--muted); text-overflow: ellipsis; }
+:where(.admin) .ac-path { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:where(.admin) .ac-path li { position: relative; display: grid; align-content: start; justify-items: start; gap: 1px; padding-right: 14px; }
+:where(.admin) .ac-path li:not(:last-child)::after { content: ''; position: absolute; top: 18px; left: 46px; right: 10px; height: 0; border-top: 1.5px solid var(--line-strong); }
+:where(.admin) .ac-path .ac-dot { display: grid; place-items: center; width: 36px; height: 36px; margin-bottom: 9px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--ink); color: var(--page); transition: background 0.3s, color 0.3s; }
+:where(.admin) .ac-path .ac-dot svg { width: 16px; height: 16px; }
+:where(.admin) .ac-path strong { font-weight: 500; }
+:where(.admin) .ac-path small { max-width: 100%; overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; }
+:where(.admin) .ac-path [data-off] .ac-dot { border: 1.5px dashed var(--line-strong); background: transparent; color: var(--muted); }
+:where(.admin) .ac-path [data-off] strong { color: var(--muted); }
+:where(.admin) .ac-path [data-off]::after { border-top-style: dashed !important; }
+:where(.admin) .ac-advice { padding-top: 16px !important; border-top: 1px solid var(--line) !important; color: var(--muted); }
+
+:where(.admin) .ac-top .link { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+:where(.admin) .ac-top .link:hover { text-decoration-color: currentColor; }
+
+:where(.admin) .ac-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; font-weight: 400; white-space: nowrap; }
+:where(.admin) .ac-state[data-on] { color: var(--ink); }
+:where(.admin) .ac-state svg { width: 13px; height: 13px; }
+:where(.admin) .ac-state i { width: 8px; height: 8px; border: 1.5px solid var(--line-strong); border-radius: 50%; }
+
+:where(.admin) .ac-facts { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+:where(.admin) .ac-facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; flex: 1; min-width: 0; }
+:where(.admin) .ac-facts dl > div { min-width: 0; }
+:where(.admin) .ac-facts dt { color: var(--muted); font-size: 13px; }
+:where(.admin) .ac-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: 2px !important; overflow-wrap: anywhere; }
+:where(.admin) .ac-facts dd :is(.muted, time) { font-size: 13px; }
+
+/* Lines between settings, not boxes around them */
+:where(.admin) #set-session > .st-row, :where(.admin) #set-recovery > .st-row + .st-row, :where(.admin) .ac-list li + li { padding-top: 16px; border-top: 1px solid var(--line); }
+:where(.admin) .st-row strong:has(.ac-state) { flex-wrap: wrap; gap: 2px 12px; }
+
+:where(.admin) .ac-form { display: grid; gap: 18px; }
+:where(.admin) .ac-form.narrow { max-width: 420px; }
+:where(.admin) .ac-form .field > label { color: var(--muted); font-size: 13.5px; }
+:where(.admin) .ac-input { position: relative; display: block; }
+:where(.admin) .ac-input > input { width: 100%; }
+:where(.admin) .ac-input > .icon-btn { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); }
+.admin .ac-input:has(.icon-btn) > input { padding-right: 46px; }
+.admin .ac-input > input[aria-invalid] { border-color: var(--invalid); }
+:where(.admin) .ac-hint { color: var(--muted); font-size: 13px; text-wrap: pretty; }
+:where(.admin) .st .actions > .muted { font-size: 13px; }
+:where(.admin) .ac-form .actions, :where(.admin) .ac-setup .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:where(.admin) .ac-form .actions > .muted, :where(.admin) .ac-setup .actions > .muted { margin-left: 6px; }
+:where(.admin) .ac-problem { padding: 10px 14px !important; border-left: 2px solid var(--invalid) !important; border-radius: 0 var(--r-control) var(--r-control) 0; background: var(--raised); color: var(--error-text); }
+:where(.admin) .ac-note { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 10px; background: var(--raised); }
+:where(.admin) .ac-note svg { width: 17px; height: 17px; flex: none; }
+:where(.admin) .ac-note p { flex: 1; min-width: 0; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+:where(.admin) .ac-note strong { display: block; color: var(--ink); font-weight: 500; }
+:where(.admin) .ac-done { display: flex; align-items: center; gap: 8px; }
+:where(.admin) .ac-done:empty { display: none; }
+:where(.admin) .ac-done svg { width: 15px; height: 15px; }
+
+:where(.admin) .ac-new { display: grid; gap: 10px; }
+:where(.admin) .ac-strength > span { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+:where(.admin) .ac-strength i { height: 3px; border-radius: 2px; background: var(--track); transition: background 0.2s; }
+:where(.admin) .ac-strength:is([data-score='1'], [data-score='2'], [data-score='3'], [data-score='4']) i:nth-child(1),
+:where(.admin) .ac-strength:is([data-score='2'], [data-score='3'], [data-score='4']) i:nth-child(2),
+:where(.admin) .ac-strength:is([data-score='3'], [data-score='4']) i:nth-child(3),
+:where(.admin) .ac-strength[data-score='4'] i:nth-child(4) { background: var(--ink); }
+:where(.admin) .ac-strength p { min-height: 2.9em; margin-top: 6px !important; color: var(--muted); font-size: 13px; }
+:where(.admin) .ac-strength strong { color: var(--ink); font-weight: 500; }
+:where(.admin) .ac-check { display: flex; align-items: center; gap: 10px; min-height: 32px; cursor: pointer; }
+
+/* Setting up an authenticator */
+:where(.admin) .ac-setup { display: grid; grid-template-columns: 188px minmax(0, 1fr); gap: 22px 28px; padding-top: 22px; border-top: 1px solid var(--line); animation: pop 0.2s ease-out; }
+:where(.admin) .ac-setup > img { width: 188px; height: 188px; padding: 6px; border-radius: 12px; background: #fff; }
+:where(.admin) .ac-setup > :is(.actions, .ac-problem) { grid-column: 1 / -1; }
+:where(.admin) .ac-setup ol { display: grid; gap: 22px; counter-reset: n; }
+:where(.admin) .ac-setup li { position: relative; display: grid; gap: 8px; padding-left: 34px; counter-increment: n; }
+:where(.admin) .ac-setup li::before { content: counter(n); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line-strong); font-size: 12.5px; }
+:where(.admin) .ac-setup li > strong { font-weight: 500; }
+:where(.admin) .ac-setup li > p { color: var(--muted); font-size: 13.5px; }
+:where(.admin) .ac-setup .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.admin .ac-setup .field input { width: 190px; font: 500 20px/1.4 var(--mono); letter-spacing: 0.24em; }
+:where(.admin) .ac-key { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+:where(.admin) .ac-key code { padding: 6px 10px; border-radius: 6px; background: var(--raised); font: 13px/1.5 var(--mono); overflow-wrap: anywhere; }
+
+:where(.admin) .ac-list li { display: flex; align-items: center; gap: 14px; }
+:where(.admin) .ac-list { display: grid; gap: 16px; padding-top: 16px !important; border-top: 1px solid var(--line) !important; }
+:where(.admin) .ac-list li > div, :where(.admin) .ac-time li > div { flex: 1; min-width: 0; }
+:where(.admin) :is(.ac-list, .ac-time) svg { width: 17px; height: 17px; flex: none; }
+:where(.admin) :is(.ac-list, .ac-time) strong { font-weight: 500; }
+:where(.admin) :is(.ac-list, .ac-time) p { color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; }
+
+:where(.admin) .ac-time li { position: relative; display: flex; align-items: flex-start; gap: 16px; padding-bottom: 20px; }
+:where(.admin) .ac-time li:last-child { padding-bottom: 0; }
+:where(.admin) .ac-time li > svg { margin-top: 3px; color: var(--muted); }
+:where(.admin) .ac-time li:not(:last-child)::before { content: ''; position: absolute; top: 27px; bottom: 1px; left: 8px; width: 1px; background: var(--line); }
+:where(.admin) .ac-time time { flex: none; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+
+:where(.admin) .st .ac-stop { display: grid; justify-items: start; gap: 8px; padding: 32px 28px; }
+:where(.admin) .ac-stop p { max-width: 56ch; margin-bottom: 10px !important; color: var(--muted); }
+
+@media (max-width: 700px) {
+  :where(.admin) .ac-path { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  :where(.admin) .ac-path li { grid-template-columns: 36px minmax(0, 1fr); gap: 0 14px; padding: 0; }
+  :where(.admin) .ac-path .ac-dot { grid-row: 1 / 3; margin: 0; }
+  :where(.admin) .ac-path li:not(:last-child)::after { top: 39px; right: auto; bottom: -15px; left: 17px; height: auto; border-top: 0; border-left: 1.5px solid var(--line-strong); }
+  :where(.admin) .ac-path li[data-off]::after { border-left-style: dashed !important; }
+  :where(.admin) .ac-setup { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  :where(.admin) .st .ac-top { padding: 20px 16px; }
+  :where(.admin) .ac-who { flex-wrap: wrap; }
+  :where(.admin) .ac-facts { flex-direction: column; }
+  :where(.admin) .ac-facts dl { grid-template-columns: minmax(0, 1fr); gap: 14px; width: 100%; }
+  :where(.admin) .ac-note { flex-wrap: wrap; }
+  :where(.admin) .ac-note p { flex-basis: calc(100% - 40px); }
+  :where(.admin) .ac-time li { flex-wrap: wrap; row-gap: 0; }
+  :where(.admin) .ac-time li > div { flex-basis: calc(100% - 40px); }
+  :where(.admin) .ac-time time { margin-left: 33px; }
+}

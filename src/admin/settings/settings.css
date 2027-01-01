@@ -14,6 +14,10 @@
 :where(.admin) .st-nav nav a[aria-current]::before { content: ''; position: absolute; left: 0; width: 2px; height: 14px; border-radius: 2px; background: var(--ink); }
 :where(.admin) .st-nav svg { width: 15px; height: 15px; }
 .admin .st-nav .jump { display: none; }
+:where(.admin) .st-nav .elsewhere { display: grid; gap: 1px; padding: 5px 10px; border-radius: var(--r-control); color: var(--ink); transition: background 0.12s; }
+:where(.admin) .st-nav .elsewhere + .elsewhere { margin-top: -10px; }
+:where(.admin) .st-nav .elsewhere:hover { background: var(--raised); }
+:where(.admin) .st-nav .elsewhere small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 :where(.admin) .st-find { position: relative; z-index: 4; }
 :where(.admin) .st-find > svg { position: absolute; top: 12px; left: 11px; color: var(--muted); pointer-events: none; }
 .admin .st .st-find input { padding: 8px 30px 8px 34px; }
@@ -252,7 +256,7 @@
   :where(.admin) .st-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   :where(.admin) .st-sections { max-width: none; }
   :where(.admin) .st-nav { z-index: 12; top: 84px; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 -8px; padding: 8px; border-radius: 14px; background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: blur(12px); }
-  :where(.admin) .st-nav nav { display: none; }
+  :where(.admin) .st-nav nav, :where(.admin) .st-nav .elsewhere { display: none; }
   .admin .st-nav .jump { display: block; }
   :where(.admin) .st .st-section { scroll-margin-top: 156px; }
 }
