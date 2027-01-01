@@ -11,7 +11,9 @@ import { featuredSystems, pad2, screenshotFor, splitTitle } from './portfolioSys
    a real screenshot (or, without one, a live window onto its own district of
    the city); the rest are indexed. */
 export default function FuturisticProjectScene() {
-  const { projects } = usePortfolio()
+  const { projects, __loading } = usePortfolio()
+  /* Until the real list arrives the built-in one only holds the space: a project on it may be hidden by now. */
+  const waiting = __loading ? { visibility: 'hidden' } : undefined
   /* on /projects this is the page: its heading is the h1 and it doesn't link to itself */
   const own = useLocation().pathname === '/projects'
   const featured = useMemo(() => featuredSystems(projects), [projects])
@@ -22,7 +24,7 @@ export default function FuturisticProjectScene() {
 
   return (
     <section className="sec" id="projects" data-cam="2" data-name="Subsystems" aria-labelledby="projects-title">
-      <SectionHead num="02" label="Subsystems" right={`${featured.length} systems online`} />
+      <SectionHead num="02" label="Subsystems" right={__loading ? undefined : `${featured.length} systems online`} />
       <div className="proj-intro">
         <SplitHeading as={own ? 'h1' : 'h2'} id="projects-title" className="display h-sec" lines={['Every build is', 'a system in', 'the city.']} />
         <p className="body-lg" data-rv="up">
@@ -31,7 +33,7 @@ export default function FuturisticProjectScene() {
         </p>
       </div>
 
-      <div className="systems">
+      <div className="systems" style={waiting}>
         {featured.map((s, i) => {
           const p = s.project
           const repo = repoFor(s.code, overview)
@@ -109,7 +111,7 @@ export default function FuturisticProjectScene() {
       </div>
 
       {rest.length ? (
-        <div className="index" data-rv="up">
+        <div className="index" data-rv="up" style={waiting}>
           <div className="index-head">
             <span className="mono">All systems · {projects.length}</span>
             {own ? null : <Link className="arrowlink" to="/projects"><span>Project archive</span><span className="ar"><ArrowIcon /></span></Link>}
@@ -125,8 +127,8 @@ export default function FuturisticProjectScene() {
                   <span className="t">{splitTitle(p.title).name}</span>
                   <span className="s">{(p.tech ?? []).slice(0, 4).join(' · ')}</span>
                   <span className="st">
-                    <span className={p.disabled ? 'dot' : 'dot dot--blue'} aria-hidden="true" />
-                    {p.disabled ? p.badge?.label || 'In progress' : 'Built'}
+                    <span className="dot dot--blue" aria-hidden="true" />
+                    Built
                   </span>
                 </Row>
               </li>

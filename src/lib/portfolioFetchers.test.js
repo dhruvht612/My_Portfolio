@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { deriveProjectFilters, normalizeBadge } from './portfolioFetchers'
+import { deriveProjectFilters, fetchPortfolioFromSupabase, normalizeBadge } from './portfolioFetchers'
 
 /* These two are the exported surface of the Supabase -> UI mapping layer. They are
    pure, they branch heavily on shapes the database actually produces, and a schema
@@ -92,4 +92,18 @@ describe('deriveProjectFilters', () => {
   it('ignores projects with no categories and non-string entries', () => {
     expect(deriveProjectFilters([{}, { categories: [] }, { categories: [null, 42, ''] }])).toHaveLength(1)
   })
+})
+
+it('does not ask for projects hidden in the admin, and keeps the order of the rest', async () => {
+  const rows = [{ id: 'b', title: 'Second', display_order: 2 }, { id: 'x', title: 'Hidden', display_order: 0, is_disabled: true }, { id: 'a', title: 'First', display_order: 1, is_disabled: false }]
+  const client = { from: (table) => {
+    let data = table === 'projects' ? rows : table === 'profile' || table === 'education' ? {} : []
+    const query = {
+      select: () => query, order: () => query, single: () => query, maybeSingle: () => query,
+      not: (column, _is, value) => { data = data.filter((r) => r[column] !== value); return query },
+      then: (done) => done({ data, error: null }),
+    }
+    return query
+  } }
+  expect((await fetchPortfolioFromSupabase(client)).projects.map((p) => p.title)).toEqual(['First', 'Second'])
 })

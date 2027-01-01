@@ -33,11 +33,10 @@ describe('portfolioSystems', () => {
     expect(isRealLink('https://github.com/dhruvht612')).toBe(true)
   })
 
-  it('shows the first projects in the order they are given, without hidden ones', () => {
-    const shown = projects.filter((p) => !p.disabled)
-    expect(featuredSystems(projects).map((s) => s.project)).toEqual(shown.slice(0, 4))
+  it('shows the first projects in the order they are given', () => {
+    expect(featuredSystems(projects).map((s) => s.project)).toEqual(projects.slice(0, 4))
     const turned = [...projects].reverse()
-    expect(featuredSystems(turned).map((s) => s.project)).toEqual([...shown].reverse().slice(0, 4))
+    expect(featuredSystems(turned).map((s) => s.project)).toEqual(turned.slice(0, 4))
     expect(featuredSystems([{ title: 'New' }, { title: 'Trail – Maps' }]).map((s) => [s.name, s.view])).toEqual([['New', 'health'], ['Trail', 'route']])
   })
 

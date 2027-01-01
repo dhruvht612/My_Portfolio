@@ -49,6 +49,7 @@ export const projects = [
   },
   {
     id: 'qr-code-generator',
+    disabled: true,
     title: 'QR Code Generator (Node.js CLI)',
     description:
       'A simple Node.js command-line application that generates a QR code from a user-provided URL. Uses Inquirer for prompts, qr-image for QR generation, and Node’s fs module to save the image (qr_code.png) and the URL to a text file (URL.txt).',
@@ -66,6 +67,7 @@ export const projects = [
   },
   {
     id: 'huffman-compression',
+    disabled: true,
     title: 'File Compression Tool (Huffman Coding)',
     description:
       'A file compression and decompression tool in Java using Huffman Coding. Demonstrates OOP (inheritance, abstraction), data structures (binary trees, hash maps, priority queues), and lossless compression to .huff format.',
@@ -83,6 +85,7 @@ export const projects = [
   },
   {
     id: 'book-catalog',
+    disabled: true,
     title: 'Book Catalog System',
     description:
       'A book catalog system for managing and organizing your library collection. Browse and search books, add and edit entries, and keep catalog metadata—title, author, ISBN, genre—in one simple, intuitive interface.',
@@ -118,6 +121,7 @@ export const projects = [
   },
   {
     id: 'farm-flight',
+    disabled: true,
     title: 'Farm Flight',
     description:
       'AI-powered agricultural drone platform that helps farmers monitor crop health and manage farm data. Dashboard with key metrics and crop health trends, farm and field management, drone mission scheduling, image analysis of drone scans, and AI-generated alerts and recommendations.',
@@ -184,6 +188,5 @@ export const projects = [
     tech: ['React', 'Vite', 'Tailwind CSS', 'Node.js', 'Express', 'Socket.io', 'Howler.js', 'JavaScript', 'CSS'],
     categories: ['react', 'node', 'javascript', 'css'],
     links: { live: 'https://connectly-kappa-umber.vercel.app', code: 'https://github.com/dhruvht612/Connectly' },
-    disabled: true,
   },
 ]

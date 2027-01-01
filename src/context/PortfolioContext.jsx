@@ -26,7 +26,7 @@ export { beyondStats, educationHighlights, focusAreas, goals }
 /** Static fallback — same data as before the Supabase refactor. */
 const STATIC_PORTFOLIO_SLICE = {
   aboutTabs: staticAboutTabs,
-  projects: staticProjects,
+  projects: staticProjects.filter((p) => !p.disabled),
   PROJECT_FILTERS: staticProjectFilters,
   certifications: staticCertifications,
   experienceByOrg: staticExperienceByOrg,

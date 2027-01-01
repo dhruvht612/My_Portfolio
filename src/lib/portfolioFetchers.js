@@ -220,7 +220,6 @@ function mapProjects(rows) {
         code: row.code_url != null && row.code_url !== '' ? String(row.code_url) : '#',
       },
       ...(row.image_url ? { image: String(row.image_url) } : {}),
-      ...(row.is_disabled ? { disabled: true } : {}),
       ...(row.is_featured ? { featured: true } : {}),
     }
   })
@@ -363,7 +362,8 @@ export async function fetchPortfolioFromSupabase(client) {
   ] = await Promise.all([
     client.from('profile').select('*').single(),
     client.from('experiences').select('*').order('display_order', { ascending: true }),
-    client.from('projects').select('*').order('display_order', { ascending: true }),
+    /* Hidden in the admin: never sent to the site. */
+    client.from('projects').select('*').not('is_disabled', 'is', true).order('display_order', { ascending: true }),
     client.from('skill_groups').select('*').order('display_order', { ascending: true }),
     client.from('skills').select('*').order('display_order', { ascending: true }),
     client.from('certifications').select('*').order('created_at', { ascending: false }),
