@@ -1,0 +1,117 @@
+/* The Explore panel on the Education page. Shades are steps between ink and surface, so every theme stays grey. */
+.admin .edu .edu-visuals { margin-bottom: 16px; }
+.admin .edu .edu-visuals .panel-head { flex-wrap: wrap; }
+.admin .edu .edu-visuals .panel-head:last-child { margin-bottom: 0; }
+.admin .edu .edu-visuals .panel-head > div:first-child { min-width: 240px; }
+.admin .edu .edu-visuals .panel-head > .seg { flex: none; max-width: 100%; }
+
+/* The same part, pointed at in a picture or in the form */
+:where(.admin) .edu .edu-cols li[data-hot] { border-color: var(--ink); }
+:where(.admin) .edu .line-list li[data-hot] { box-shadow: inset 2px 0 0 var(--ink); }
+
+/* Campus */
+:where(.admin) .edu .edu-campus { position: relative; }
+.admin .edu .edu-campus > svg { display: block; width: 100%; height: 100%; border-radius: 6px; cursor: grab; touch-action: pan-y; user-select: none; }
+:where(.admin) .edu .edu-campus > svg[data-flat] { cursor: default; }
+:where(.admin) .edu .edu-campus > svg:active { cursor: grabbing; }
+:where(.admin) .edu .edu-campus g { --t: 14%; --a: 6%; --b: 9%; cursor: pointer; }
+:where(.admin) .edu .edu-campus g[data-on] { --t: 78%; --a: 34%; --b: 50%; }
+:where(.admin) .edu .edu-campus g[data-kind='tower'] { --t: 62%; --a: 26%; --b: 40%; }
+:where(.admin) .edu .edu-campus g[data-kind='focus'] { --t: 44%; --a: 18%; --b: 28%; }
+:where(.admin) .edu .edu-campus g[data-next] { --t: 46%; --a: 20%; --b: 30%; }
+:where(.admin) .edu .edu-campus g[data-hot] { --t: 100%; --a: 58%; --b: 76%; }
+:where(.admin) .edu .edu-campus path { stroke: var(--surface); stroke-width: 0.6; stroke-linejoin: round; transition: fill 0.15s; }
+:where(.admin) .edu .edu-campus .top { fill: color-mix(in srgb, var(--ink) var(--t), var(--surface)); }
+:where(.admin) .edu .edu-campus .side-a { fill: color-mix(in srgb, var(--ink) var(--a), var(--surface)); }
+:where(.admin) .edu .edu-campus .side-b { fill: color-mix(in srgb, var(--ink) var(--b), var(--surface)); }
+:where(.admin) .edu .edu-campus text { fill: var(--ink); font-size: 12.5px; font-weight: 500; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+:where(.admin) .edu .edu-campus-view { position: absolute; left: 0; bottom: 0; }
+:where(.admin) .edu .edu-tip { position: absolute; z-index: 2; width: max-content; max-width: 220px; translate: -50% -100%; font-size: 13px; pointer-events: none; }
+:where(.admin) .edu .edu-tip span { display: block; }
+
+/* Map */
+:where(.admin) .edu .edu-map { position: relative; }
+.admin .edu .edu-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+:where(.admin) .edu .edu-map path { fill: none; stroke: var(--line-strong); stroke-width: 1; opacity: 0.6; transition: opacity 0.2s; }
+:where(.admin) .edu .edu-map[data-active] path { opacity: 0.2; }
+:where(.admin) .edu .edu-map[data-active] path[data-on] { stroke: var(--ink); stroke-width: 1.5; opacity: 1; }
+.admin .edu .edu-node { position: absolute; min-height: 30px; padding: 4px 10px; translate: 0 -50%; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 13px; text-align: left; transition: opacity 0.2s, border-color 0.2s; }
+:where(.admin) .edu .edu-node span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin .edu .edu-node[data-kind='root'] { padding: 12px 14px; border-color: var(--line-strong); background: var(--raised); font-weight: 600; text-align: center; }
+:where(.admin) .edu .edu-node[data-kind='root'] span { white-space: normal; }
+:where(.admin) .edu .edu-node small { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.admin .edu .edu-node[data-kind='g'] { background: var(--raised); font-weight: 600; }
+.admin .edu .edu-node[data-kind='point'] { border-color: transparent; background: none; }
+:where(.admin) .edu .edu-map[data-active] .edu-node:not([data-on]) { opacity: 0.45; }
+.admin .edu .edu-node[data-on]:not([data-kind='point']), .admin .edu .edu-node:hover { border-color: var(--ink); }
+
+/* Shelf */
+:where(.admin) .edu .edu-shelf > ul { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 6px; padding: 0 12px; perspective: 1400px; }
+:where(.admin) .edu .edu-shelf > ul > li { display: flex; align-items: flex-end; min-width: 0; margin-top: 12px; border-bottom: 6px solid var(--line); }
+:where(.admin) .edu .edu-shelf > ul { border-bottom: 1px solid var(--line-strong); }
+:where(.admin) .edu .edu-shelf li[data-open] { flex: 1 1 380px; }
+.admin .edu .edu-spine { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 16px 4px 12px; border: 1px solid var(--line-strong); border-radius: 4px 4px 0 0; background: var(--raised); transition: translate 0.2s, background 0.2s; }
+:where(.admin) .edu .edu-spine > span { max-height: 165px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; writing-mode: vertical-rl; }
+:where(.admin) .edu .edu-spine small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.admin .edu .edu-spine:is(:hover, [data-hot]) { border-color: var(--ink); translate: 0 -8px; }
+.admin .edu .edu-spine[aria-expanded='true'] { background: var(--ink); color: var(--page); translate: none; }
+:where(.admin) .edu .edu-spine[aria-expanded='true'] small { color: inherit; }
+:where(.admin) .edu .edu-book { flex: 1; min-width: 0; min-height: 208px; padding: 8px; border: 1px solid var(--line-strong); border-width: 1px 1px 0 0; border-radius: 0 6px 0 0; background: var(--surface); transform-origin: left center; }
+.admin .edu .edu-book .edu-title { font-size: 16px; }
+:where(.admin) .edu .edu-book .icon-btn { width: 28px; height: 28px; }
+
+:where(.admin) .edu .edu-shelf > ul > .edu-new { border-bottom-color: transparent; }
+.admin .edu .edu-new .edu-spine { width: 52px; height: 176px; border-style: dashed; background: none; color: var(--muted); }
+.admin .edu .edu-new .edu-spine:hover { color: var(--ink); }
+
+/* Dial */
+:where(.admin) .edu .edu-dial { display: grid; place-items: center; padding: 22px 0; }
+:where(.admin) .edu .edu-dial-in { position: relative; width: 270px; max-width: 80%; aspect-ratio: 1; }
+.admin .edu .edu-dial svg { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: visible; pointer-events: none; }
+:where(.admin) .edu .edu-dial circle { fill: none; }
+:where(.admin) .edu .edu-dial .hit { stroke: transparent; stroke-width: 34; pointer-events: stroke; cursor: grab; touch-action: none; }
+:where(.admin) .edu .edu-dial svg[data-held] .hit { cursor: grabbing; }
+:where(.admin) .edu .edu-dial .track { stroke: var(--track); stroke-width: 10; }
+:where(.admin) .edu .edu-dial .fill { stroke: var(--ink); stroke-width: 10; }
+:where(.admin) .edu .edu-dial .knob { fill: var(--page); stroke: var(--ink); stroke-width: 3; }
+.admin .edu .edu-dial svg:focus-visible { outline: none; }
+:where(.admin) .edu .edu-dial svg:focus-visible .knob { fill: var(--ink); outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 50%; }
+:where(.admin) .edu .edu-dial-mid { position: absolute; inset: 24%; display: grid; place-content: center; text-align: center; pointer-events: none; }
+:where(.admin) .edu .edu-dial-mid strong { font: 500 40px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+:where(.admin) .edu .edu-dial-mid strong.is-area { font-size: 16px; line-height: 1.3; }
+:where(.admin) .edu .edu-dial-mid span { color: var(--muted); font-size: 13px; }
+.admin .edu .edu-mark { position: absolute; width: 28px; height: 28px; padding: 0; translate: -50% -50%; border: 0; background: none; color: var(--muted); font-size: 13px; }
+:where(.admin) .edu .edu-mark::before { content: ''; display: block; width: 8px; height: 8px; margin: auto; border: 1.5px solid var(--line-strong); border-radius: 50%; background: var(--surface); transition: scale 0.15s; }
+:where(.admin) .edu .edu-mark > span { position: absolute; top: 50%; left: 26px; translate: 0 -50%; white-space: nowrap; }
+:where(.admin) .edu .edu-mark[data-side='left'] > span { left: auto; right: 26px; }
+.admin .edu .edu-mark:is(:hover, [data-hot]) { color: var(--ink); }
+:where(.admin) .edu .edu-mark:is(:hover, [data-hot])::before { border-color: var(--ink); background: var(--ink); scale: 1.3; }
+
+/* Preview */
+:where(.admin) .edu .edu-site { padding: 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); }
+.admin .edu .edu-visuals .edu-site h3:first-child { margin-bottom: 16px; font: 500 28px/1.1 var(--display); letter-spacing: -0.03em; }
+:where(.admin) .edu .edu-site dl { margin-bottom: 20px; }
+:where(.admin) .edu .edu-site dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+:where(.admin) .edu .edu-site dt { color: var(--muted); }
+:where(.admin) .edu .edu-site dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.admin .edu .edu-site button { padding: 2px 4px; margin: 0 -4px; border: 0; border-radius: 4px; background: none; text-align: left; overflow-wrap: anywhere; }
+.admin .edu .edu-site button:is(:hover, [data-hot]) { background: var(--ink); color: var(--page); }
+:where(.admin) .edu .edu-site-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+:where(.admin) .edu .edu-site article { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 6px; }
+:where(.admin) .edu .edu-site article ul { display: grid; gap: 4px; margin-top: 8px; color: var(--muted); }
+:where(.admin) .edu .edu-site > .edu-hint { margin-top: 16px; }
+
+@media (max-width: 800px) {
+  .admin .edu .edu-node { min-height: 40px; }
+  :where(.admin) .edu .edu-book .icon-btn { width: 36px; height: 40px; }
+  :where(.admin) .edu .edu-book .grip { width: 28px; }
+}
+@media (max-width: 600px) {
+  .admin .edu .edu-visuals .panel-head > .seg { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
+  :where(.admin) .edu .edu-mark > span { display: none; }
+  :where(.admin) .edu .edu-site { padding: 16px; }
+  :where(.admin) .edu .edu-site dl > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :where(.admin) .edu .edu-shelf li[data-open] { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { :where(.admin) .edu .edu-visuals * { transition: none !important; } }
+:where(.admin)[data-motion='reduced'] .edu .edu-visuals * { transition: none !important; }

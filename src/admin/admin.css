@@ -3,7 +3,7 @@
 /* 60 / 30 / 10: page, surface, ink. The rest are steps between them. The only hues are the
    completion squares and your photo:
    state is shown with words, fill versus outline, and icons. */
-:root[data-admin-theme] {
+:root[data-admin-theme], [data-admin-theme] {
   color-scheme: dark;
   scrollbar-color: #3a4150 transparent;
   --page: #080a0e;
@@ -55,6 +55,17 @@
 :root[data-admin-theme] body { overflow: visible; background: var(--page) !important; }
 .admin { min-height: 100vh; color: var(--ink); font: 400 14.5px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 .admin[data-density='compact'] { --row: 8px; }
+.admin.admin[data-tables='compact'] :is(th, td) { padding-block: 3px; }
+.admin[data-hints='off'] .page-head > div > p { display: none; }
+/* Theme Lab (prefs.js). The sidebar keeps its size and shape; only its glass gets less clear. */
+[data-card='outline'] .admin .panel { background: var(--page); box-shadow: 0 0 0 1px var(--line-strong) !important; }
+[data-card='lifted'] .admin .panel { box-shadow: 0 0 0 1px var(--line), 0 14px 34px -8px var(--shade) !important; }
+.admin .gn-sidebar-surface { --gn-scrim: var(--side-scrim); }
+[data-side] { --side-scrim: 66%; }
+[data-side='default']:has([data-backdrop]) { --side-scrim: 40%; }
+[data-side='frosted'] { --side-scrim: 82%; }
+[data-side='solid'] { --side-scrim: 100%; }
+:root[data-admin-theme]::view-transition-old(root), :root[data-admin-theme]::view-transition-new(root) { animation-duration: 0.22s; }
 .admin :is(h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset) { margin: 0; padding: 0; border: 0; }
 .admin :is(ul, ol) { list-style: none; }
 .admin :is(h1, h2) { font-family: var(--display); font-weight: 500; letter-spacing: -0.015em; }
@@ -334,27 +345,11 @@
 /* Page background (Backdrop.jsx), chosen in Settings */
 :where(.admin) .backdrop { position: fixed; z-index: -1; inset: 0; }
 :where(.admin) .backdrop canvas { display: block; width: 100%; height: 100%; }
-:where(.admin) .backdrop-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px 12px; }
-:where(.admin) .backdrop-pick button { display: grid; gap: 8px; padding: 0; border: 0; border-radius: 12px; background: none; color: var(--muted); text-align: left; }
-:where(.admin) .backdrop-pick span { display: block; aspect-ratio: 5 / 3; overflow: hidden; border-radius: 10px; background: var(--page); box-shadow: 0 0 0 1px var(--line); }
-:where(.admin) .backdrop-pick img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--preview); }
-:where(.admin) .backdrop-pick button:hover { color: var(--ink); }
-:where(.admin) .backdrop-pick button:hover span { box-shadow: 0 0 0 1px var(--line-strong); }
-:where(.admin) .backdrop-pick button[aria-pressed='true'] { color: var(--ink); font-weight: 500; }
-:where(.admin) .backdrop-pick button[aria-pressed='true'] span { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
-:where(.admin) .theme-pick { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-:where(.admin) .backdrop-pick .theme-mini { display: grid; grid-template: 10px 10px 1fr / 26% 1fr 1fr; gap: 8px; padding: 10px; }
-:where(.admin) .theme-mini i { border-radius: 4px; }
-:where(.admin) .theme-mini i:first-child { grid-row: 1 / -1; }
-:where(.admin) .theme-mini i:nth-child(2) { width: 70%; }
-:where(.admin) .theme-mini i:nth-child(3) { justify-self: end; width: 50%; }
-:where(.admin) .theme-mini i:nth-child(n + 4) { grid-row: 2 / -1; }
 :where(.admin) [data-backdrop] .topbar { background: none; }
 :where(.admin) [data-backdrop] .panel { box-shadow: 0 0 0 1px var(--line); }
 /* On ::before, because backdrop-filter on the bar itself would trap its fixed menus. */
 :where(.admin) [data-backdrop] .navpill { isolation: isolate; background: none; }
 :where(.admin) [data-backdrop] .navpill::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(10px) saturate(1.2); }
-:where(.admin) [data-backdrop] .gn-sidebar-surface { --gn-scrim: 40%; }
 
 /* Smaller screens */
 @media (max-width: 1240px) {

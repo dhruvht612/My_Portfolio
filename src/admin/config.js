@@ -41,6 +41,12 @@ export const NAV = [
 ]
 export const ALL_NAV = NAV.flatMap((g) => g.items)
 
+/* Handled in Shell.jsx, except the last three: Settings.jsx, ui.jsx and Constellation.jsx. */
+export const SHORTCUTS = [
+  ['Search, jump or create', 'Ctrl K'], ['Quick settings', 'Ctrl .'], ['Collapse the sidebar', 'Ctrl B'], ['Go to the dashboard', 'Ctrl Shift H'], ['Show the shortcuts', '?'],
+  ['Search settings, on the Settings page', '/'], ['Close a panel', 'Esc'], ['Move around the portfolio map', 'Arrow keys'],
+]
+
 const filled = (key) => (x) => Boolean(Array.isArray(x[key]) ? x[key].length : x[key])
 
 /* A role that has not started yet has nothing to describe, so it is not marked unfinished. */

@@ -64,6 +64,8 @@ export async function runChecks(ids = SERVICES.map((s) => s.id), auto = false) {
     set({ checks: [...state.checks, { service, run, t, auto, ...result }].slice(-KEEP), busy: state.busy.filter((id) => id !== service) })
   }))
 }
+/** The checks so far, without starting any. */
+export const useChecks = () => useSyncExternalStore(subscribe, () => state)
 export const setAuto = (auto) => set({ auto })
 
 /** Checks once, then every 12 seconds while the page is open and visible unless `repeat` is false. */

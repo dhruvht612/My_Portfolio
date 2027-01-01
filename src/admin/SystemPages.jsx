@@ -2,12 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Archive, ArchiveRestore, Pin } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { BackdropPicker } from './Backdrop'
 import Fields from './Fields'
 import { notices } from './insights'
-import { resetAll } from './layouts'
 import { useStore } from './store'
-import ThemePicker from './ThemePicker'
 import TwoFactorCard from './TwoFactorCard'
 import { Ago, Empty, PageHead, Panel, Segmented } from './ui'
 
@@ -66,30 +63,6 @@ export function Notifications() {
           ))}
         </ul>
       ) : <Empty title="Nothing here">New messages, page errors and unpublished drafts will be listed on this page.</Empty>}
-    </>
-  )
-}
-
-export function Settings() {
-  const { db, failed, prefs, setPref, patch, toast } = useStore()
-  const setFlag = async (f, enabled) => { if (await patch('flags', [f.id], { enabled })) toast(`${f.label}: ${enabled ? 'on' : 'off'}`) }
-  return (
-    <>
-      <PageHead title="Settings" sub="Changes save as you make them" />
-      <div className="stack form">
-        <Panel title="Public site" sub="Visitors see changes the next time they load a page.">
-          {db.flags.map((f) => <label key={f.id} className="switch"><span>{f.label}</span><input type="checkbox" role="switch" checked={f.enabled} onChange={(e) => setFlag(f, e.target.checked)} /></label>)}
-          {db.flags.length ? null : <p className="muted">{failed.flags ? `These settings could not be loaded. ${failed.flags}` : 'There are no site settings yet.'}</p>}
-        </Panel>
-        <Panel title="Theme" sub="Colours, type and shape of the whole admin. Only affects this browser."><ThemePicker /></Panel>
-        <Panel title="Background" sub="Shown behind every admin page. Only affects this browser."><BackdropPicker /></Panel>
-        <Panel title="Appearance" sub="Only affects this browser.">
-          <div className="line"><span>Row spacing</span><Segmented label="Row spacing" value={prefs.density} onChange={(density) => setPref({ density })} options={[['comfortable', 'Comfortable'], ['compact', 'Compact']]} /></div>
-          <div className="line"><span>Motion</span><Segmented label="Motion" value={prefs.motion} onChange={(motion) => setPref({ motion })} options={[['system', 'Match system'], ['reduced', 'Reduced']]} /></div>
-          <label className="switch"><span>Start with the sidebar collapsed</span><input type="checkbox" role="switch" checked={prefs.collapsed} onChange={(e) => setPref({ collapsed: e.target.checked })} /></label>
-          <div className="line"><span>Dashboard layouts</span><button type="button" className="btn" onClick={() => toast('Dashboard layouts reset', resetAll())}>Reset</button></div>
-        </Panel>
-      </div>
     </>
   )
 }

@@ -1,15 +1,16 @@
 {
-  "__total__": 823873,
-  "AdminApp.css": 25476,
-  "AdminApp.js": 181566,
+  "__total__": 907696,
+  "AdminApp.css": 29613,
+  "AdminApp.js": 188712,
+  "charts.js": 12426,
   "forms.js": 25094,
-  "index.js": 57884,
+  "generateCategoricalChart.js": 108218,
+  "index.js": 57890,
   "index.css": 47068,
-  "markdown.js": 47656,
-  "motion.js": 42616,
+  "markdown.js": 47657,
+  "motion.js": 42617,
   "pdf.js": 135882,
   "react.js": 69100,
-  "router.js": 14208,
-  "supabase.js": 59821,
-  "TrafficChart.js": 108922
+  "router.js": 14210,
+  "supabase.js": 59822
 }

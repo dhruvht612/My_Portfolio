@@ -1,4 +1,5 @@
-/* Themes other than the default. Tokens first; below them, only what tokens cannot express.
+/* Themes other than the default. The token blocks work on any element, so Settings can draw a small
+   picture of one theme inside another. Tokens first; below them, only what tokens cannot express.
    The nav bar and sidebar are permanent: a theme may change their colours and typeface, never
    their size, position, shape or text size. So type sizes here are scoped to main and dialogs. */
 @font-face { font-family: 'Geist'; src: url('/fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -6,7 +7,7 @@
 
 /* Midnight Executive: navy page, graphite cards, steel blue for anything you can act on.
    Green is success, amber is unfinished, red is destructive or failed, cyan is technical. */
-:root[data-admin-theme='midnight'] {
+:root[data-admin-theme='midnight'], [data-admin-theme='midnight'] {
   --page: #0b0f16;
   --side-surface: #101722;
   --surface: #171e29;
@@ -80,7 +81,7 @@
 /* Paper and Carbon: black, white and grey, with 1px rings in place of shadows, tight light
    headings and a pill for the main action. Blue is the only hue, for small highlights.
    Control edges are darker than the hairline so fields and checkboxes stay visible. */
-:root[data-admin-theme='paper'] {
+:root[data-admin-theme='paper'], [data-admin-theme='paper'] {
   color-scheme: light;
   --page: #fafafa;
   --side-surface: #efefef;
@@ -112,7 +113,7 @@
   --float: 0 12px 32px rgb(0 0 0 / 0.1);
   scrollbar-color: #b5b5b5 transparent;
 }
-:root[data-admin-theme='carbon'] {
+:root[data-admin-theme='carbon'], [data-admin-theme='carbon'] {
   --page: #171717;
   --side-surface: #222222;
   --surface: #171717;
@@ -137,7 +138,7 @@
   --cell-near: #0d2c52;
   scrollbar-color: #505050 transparent;
 }
-:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']) {
+:root:is([data-admin-theme='paper'], [data-admin-theme='carbon']), :is([data-admin-theme='paper'], [data-admin-theme='carbon']) {
   --on-danger: #ffffff;
   --note: #0070f3;
   --cell: #0070f3;

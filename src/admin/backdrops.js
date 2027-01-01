@@ -63,7 +63,7 @@ void main() {
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
 
-function setup(canvas, [dark, light]) {
+function setup(canvas, colours) {
   const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'low-power' })
   if (!gl) return null
   const program = gl.createProgram()
@@ -77,9 +77,10 @@ function setup(canvas, [dark, light]) {
   gl.linkProgram(program)
   gl.useProgram(program)
   const at = (name) => gl.getUniformLocation(program, name)
-  gl.uniform3fv(at('dark'), rgb(dark))
-  gl.uniform3fv(at('light'), rgb(light))
+  const paint = ([from, to]) => { gl.uniform3fv(at('dark'), rgb(from)); gl.uniform3fv(at('light'), rgb(to)) }
+  paint(colours)
   return {
+    paint,
     size(w, h) {
       canvas.width = w
       canvas.height = h
@@ -125,16 +126,22 @@ export function startBackdrop(host, name, colours, still) {
   }
 }
 
-/** One still picture of each background, as { name: data URL }. */
-export function backdropPreviews(colours) {
-  const canvas = document.createElement('canvas')
-  const view = setup(canvas, colours)
-  if (!view) return {}
-  view.size(300, 180)
-  const pictures = Object.fromEntries(BACKDROPS.map((name, mode) => {
-    view.draw(mode, 0)
-    return [name, canvas.toDataURL()]
-  }))
-  view.free()
-  return pictures
+/** A still picture of one background, as a data URL, or null without WebGL. One canvas draws them all. */
+let painter
+const pictures = new Map()
+export function backdropPicture(name, colours) {
+  const id = `${name} ${colours}`
+  if (!pictures.has(id)) {
+    if (painter === undefined) {
+      const canvas = document.createElement('canvas')
+      const view = setup(canvas, colours)
+      view?.size(560, 350)
+      painter = view && { canvas, view }
+    }
+    if (!painter) return null
+    painter.view.paint(colours)
+    painter.view.draw(BACKDROPS.indexOf(name), 0)
+    pictures.set(id, painter.canvas.toDataURL())
+  }
+  return pictures.get(id)
 }

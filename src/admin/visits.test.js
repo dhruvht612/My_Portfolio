@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bounceRate, byDay, count, liveVisitors, shares, sourceOf, within } from './visits'
+import { byDay, count, joined, shares, within } from './visits'
 
 const now = new Date(2026, 11, 30, 12)
 const row = (daysAgo, visitor_id = 'a', more = {}) => ({ viewed_at: new Date(2026, 11, 30 - daysAgo, 10).toISOString(), visitor_id, path: '/', ...more })
@@ -18,12 +18,8 @@ test('periods include today', () => {
   expect(within(rows, 1, now)).toHaveLength(2)
   expect(within(rows, 3, now)).toHaveLength(4)
 })
-test('shares, bounces and people here now', () => {
+test('shares, and new rows joined to the ones already here', () => {
   expect(shares([{ k: 'x' }, { k: 'x' }, { k: 'y' }, { k: 'x' }], (r) => r.k)).toEqual([['x', 75, 3], ['y', 25, 1]])
-  expect(bounceRate([row(0), row(1), row(0, 'b')])).toBe(50)
-  expect(bounceRate([])).toBeNull()
-  expect(liveVisitors(rows, new Date(rows[0].viewed_at).getTime() + 1000)).toBe(2)
-})
-test('sources are named by site', () => {
-  expect([undefined, 'direct', 'https://www.linkedin.com/feed', 'https://github.com/x', 'https://www.example.com/a', 'junk'].map(sourceOf)).toEqual(['Direct', 'Direct', 'LinkedIn', 'GitHub', 'example.com', 'Other'])
+  expect(joined([{ id: 3 }, { id: 2 }], [{ id: 2 }, { id: 1 }]).map((r) => r.id)).toEqual([3, 2, 1])
+  expect(joined([rows[0]], rows)).toHaveLength(4)
 })
