@@ -5,8 +5,8 @@
  * module only decides which project gets which district of the city.
  */
 
-/* The prompt's featured order. A project is matched by id or title, so the
-   mapping survives the Supabase rows having UUIDs where src/data has slugs. */
+/* How some projects look when they are shown large. This does not decide their order: the admin does.
+   A project is matched by id or title, as Supabase rows have UUIDs where src/data has slugs. */
 const SUBSYSTEMS = [
   { match: /disputr/i, system: 'Decentralized network', view: 'network' },
   { match: /medguard/i, system: 'AI health intelligence system', view: 'health' },
@@ -51,20 +51,13 @@ export function splitTitle(title) {
   return { name: name.trim(), tagline: rest.join(' – ').trim() }
 }
 
-/** The featured subsystems: the named projects first, topped up from the rest. */
-export function featuredSystems(projects = [], min = 4) {
-  const live = projects.filter((p) => !p.disabled)
-  const picked = []
-  SUBSYSTEMS.forEach((s) => {
-    const p = live.find((q) => s.match.test(q.title ?? '') || s.match.test(String(q.id ?? '')))
-    if (p && !picked.some((o) => o.project === p)) picked.push({ project: p, system: s.system, view: s.view })
-  })
+/** The projects shown large: the first few, in the order set in the admin. Hidden ones are not in the list. */
+export function featuredSystems(projects = [], count = 4) {
   let spare = 0
-  for (const p of live) {
-    if (picked.length >= min) break
-    if (picked.some((o) => o.project === p)) continue
-    picked.push({ project: p, system: p.badge?.label || 'Subsystem', view: SPARE_VIEWS[spare++ % SPARE_VIEWS.length] })
-  }
+  const picked = projects.slice(0, count).map((p) => {
+    const known = SUBSYSTEMS.find((s) => s.match.test(p.title ?? '') || s.match.test(String(p.id ?? '')))
+    return { project: p, system: known?.system ?? (p.badge?.label || 'Subsystem'), view: known?.view ?? SPARE_VIEWS[spare++ % SPARE_VIEWS.length] }
+  })
   return picked.map((o) => ({
     ...o,
     ...splitTitle(o.project.title),
@@ -95,6 +88,7 @@ export function experienceLog(orgs = []) {
         org: o.org,
         orgSub: o.orgSub,
         title: r.title,
+        logo: isRealLink(r.logo) ? r.logo : null,
         location: r.location,
         workMode: r.workMode,
         description: r.description,
@@ -122,7 +116,6 @@ export function skillModules(groups = [], projects = []) {
   const known = new Set(groups.flatMap((g) => (g.items ?? []).map((i) => String(i.name).toLowerCase())))
   const freq = new Map()
   projects
-    .filter((p) => !p.disabled)
     .forEach((p) =>
       (p.tech ?? []).forEach((t) => {
         if (known.has(String(t).toLowerCase())) return

@@ -63,13 +63,18 @@ export function initials(org = '') {
 
 export const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0)
 
-/** Moves one row a place up or down and numbers the list again. */
+/** Puts one row at a place, counted from 1, and numbers the list again so no two share a number. */
+export function place(rows, id, at) {
+  const list = rows.filter((x) => x.id !== id).sort(byOrder)
+  list.splice(Math.max(0, at - 1), 0, rows.find((x) => x.id === id))
+  return list.map((x, n) => (x.order === n + 1 ? x : { ...x, order: n + 1 }))
+}
+
+/** Moves one row a place up or down. */
 export function move(rows, id, step) {
   const list = [...rows].sort(byOrder)
   const i = list.findIndex((x) => x.id === id)
-  if (i < 0 || !list[i + step]) return rows
-  list.splice(i + step, 0, ...list.splice(i, 1))
-  return list.map((x, n) => (x.order === n + 1 ? x : { ...x, order: n + 1 }))
+  return i < 0 || !list[i + step] ? rows : place(rows, id, i + step + 1)
 }
 
 /** Rows by the year they started, newest first, on one shared scale. Roles may overlap freely. */

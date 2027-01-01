@@ -12,6 +12,8 @@ export default function FuturisticExperience() {
   const log = useMemo(() => experienceLog(experienceByOrg), [experienceByOrg])
   const active = log.filter((e) => e.live).length
   const incoming = log.filter((e) => e.incoming).length
+  /* one logo is enough to keep a space on every line, so the titles stay in a column */
+  const logos = log.some((e) => e.logo)
   const own = useLocation().pathname === '/experience'
 
   return (
@@ -33,7 +35,10 @@ export default function FuturisticExperience() {
           <details key={`${e.org}-${e.title}-${i}`}>
             <summary>
               <span className="ts">{e.start ?? '----.--'} → {e.end ?? '----.--'}</span>
-              <span className="role">{e.title}</span>
+              <span className="role">
+                {e.logo ? <img className="logo" src={e.logo} alt="" width="32" height="32" loading="lazy" decoding="async" /> : logos ? <i className="logo" aria-hidden="true" /> : null}
+                <span>{e.title}</span>
+              </span>
               <span className="org">{e.org}</span>
               <span className={`state${e.live || e.incoming ? ' live' : ''}`}>
                 <span className={e.live || e.incoming ? 'dot dot--live' : 'dot dot--blue'} aria-hidden="true" />
