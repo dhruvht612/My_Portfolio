@@ -12,6 +12,7 @@ import { skillSchema } from '../schemas/skill.schema'
 import { skillGroupSchema } from '../schemas/skillGroup.schema'
 import photo from '../assets/profile.png'
 import { TYPES } from './config'
+import { place } from './experienceData'
 import { createPrefs, openBoard } from './prefsStore'
 import { clashes, fromRow, same, TABLES, toPatch } from './rows'
 import { createSaver } from './saver'
@@ -197,6 +198,8 @@ export function useCreateStore() {
         if (item.id) row = await writeRow(type, item, start, now.current, force)
         else row = await insertRow(TABLES[type].table, checked(type, item, null, null, now.current))
         put(type, row)
+        /* A typed place moves the others along. Two projects with one number have no certain order on the site. */
+        if (type === 'projects' && (!item.id || item.order !== start?.order)) change(type, (rows) => place(rows, row.id, row.display_order))
         record(type, `${cap(TYPES[type].one)} ${item.id ? 'updated' : 'created'}`, item.title, editLink(type, row.id))
         return fromRow(type, row, now.current)
       },

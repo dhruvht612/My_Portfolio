@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { experienceByOrg } from '../data/experience'
 import { experienceLog } from '../components/futuristic/portfolioSystems'
-import { duration, formatDates, initials, move, parseDates, problems, statusOf, timeline, typeOf } from './experienceData'
+import { duration, formatDates, initials, move, parseDates, place, problems, statusOf, timeline, typeOf } from './experienceData'
 
 const now = new Date(2026, 11, 30)
 const rows = experienceByOrg.flatMap((o) => o.roles).map((r, i) => ({ ...r, id: `e${i}`, dates: r.dateRange, order: i + 1 }))
@@ -52,4 +52,12 @@ test('small rules', () => {
   expect(Object.keys(problems({ title: ' ', org: '' }, { start: p('', ''), end: p('', ''), state: 'ended' }))).toEqual(['title', 'org', 'start', 'end'])
   expect(problems({ title: 'T', org: 'O' }, { start: p('Jun', '2026'), end: p('May', '2026'), state: 'ended' })).toEqual({ end: 'The end is before the start.' })
   expect(problems({ title: 'T', org: 'O', dates: '2024' })).toEqual({})
+})
+
+test('puts a row at a typed place and leaves no shared numbers', () => {
+  const rows = [{ id: 'a', order: 0 }, { id: 'b', order: 3 }, { id: 'c', order: 3 }, { id: 'd', order: 4 }]
+  const order = (list) => list.map((x) => `${x.order}${x.id}`).join(' ')
+  expect(order(place(rows, 'd', 2))).toBe('1a 2d 3b 4c')
+  expect(order(place(rows, 'a', 99))).toBe('1b 2c 3d 4a')
+  expect(order(place(rows, 'c', 0))).toBe('1c 2a 3b 4d')
 })

@@ -33,14 +33,12 @@ describe('portfolioSystems', () => {
     expect(isRealLink('https://github.com/dhruvht612')).toBe(true)
   })
 
-  it('puts the named projects first, in order, and tops up from the rest', () => {
-    const f = featuredSystems(projects)
-    expect(f.length).toBeGreaterThanOrEqual(4)
-    const names = f.map((s) => s.name)
-    expect(names.indexOf('Wisely')).toBeLessThan(names.indexOf('Trail'))
-    expect(f.find((s) => s.name === 'Trail').view).toBe('route')
-    expect(f.every((s) => !s.project.disabled)).toBe(true)
-    expect(new Set(f.map((s) => s.project)).size).toBe(f.length)
+  it('shows the first projects in the order they are given, without hidden ones', () => {
+    const shown = projects.filter((p) => !p.disabled)
+    expect(featuredSystems(projects).map((s) => s.project)).toEqual(shown.slice(0, 4))
+    const turned = [...projects].reverse()
+    expect(featuredSystems(turned).map((s) => s.project)).toEqual([...shown].reverse().slice(0, 4))
+    expect(featuredSystems([{ title: 'New' }, { title: 'Trail – Maps' }]).map((s) => [s.name, s.view])).toEqual([['New', 'health'], ['Trail', 'route']])
   })
 
   it('logs every role, newest first, without inventing dates', () => {
