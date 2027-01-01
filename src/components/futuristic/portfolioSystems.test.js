@@ -20,6 +20,13 @@ describe('portfolioSystems', () => {
     })
   })
 
+  it('shows the picture uploaded in the admin before a built-in one', () => {
+    const image = 'https://example.com/a.png'
+    expect(screenshotFor({ title: 'New – Thing', image })).toEqual({ src: image, alt: 'New screenshot' })
+    expect(screenshotFor({ title: 'Wisely', image }).src).toBe(image)
+    expect(screenshotFor({ title: 'Wisely' }).src).toBe('/images/projects/wisely.webp')
+  })
+
   it('treats placeholders as missing links', () => {
     expect(isRealLink('#')).toBe(false)
     expect(isRealLink('https://github.com/yourusername/qr-code-generator')).toBe(false)
